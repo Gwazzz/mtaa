@@ -1,93 +1,39 @@
 <?php
+
 /**
- * =========================================================
- * MTAA DIRECTORY
- * Configuration File
- * =========================================================
+ * ---------------------------------------------------------
+ * MTAA Configuration
+ * ---------------------------------------------------------
  */
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-/*
-|--------------------------------------------------------------------------
-| Timezone
-|--------------------------------------------------------------------------
-*/
-
-date_default_timezone_set('Africa/Nairobi');
-
-/*
-|--------------------------------------------------------------------------
-| Site Settings
-|--------------------------------------------------------------------------
-*/
 
 define('SITE_NAME', 'MTAA');
 
-/*
-|--------------------------------------------------------------------------
-| Base URL
-|--------------------------------------------------------------------------
-| Change this ONLY when moving the website.
-|
-| Localhost:
-| http://localhost/mtaa
-|
-| Live:
-| https://yourdomain.com
-|--------------------------------------------------------------------------
-*/
+define('SITE_TAGLINE', 'Find Trusted Businesses');
 
-define('BASE_URL', 'http://localhost/mtaa');
+define('SITE_URL', 'http://localhost/mtaa');
+
+define('BASE_URL', SITE_URL);
+
+define('COUNTRY', 'Kenya');
+
+define('DEFAULT_CITY', 'Nairobi');
 
 /*
 |--------------------------------------------------------------------------
-| Upload Paths (Filesystem)
+| Upload Directories
 |--------------------------------------------------------------------------
 */
 
-define('UPLOAD_LOGOS', __DIR__ . '/../uploads/logos/');
-define('UPLOAD_COVERS', __DIR__ . '/../uploads/covers/');
-define('UPLOAD_GALLERY', __DIR__ . '/../uploads/gallery/');
+define('LOGO_UPLOAD_PATH', __DIR__ . '/../uploads/logos/');
+define('COVER_UPLOAD_PATH', __DIR__ . '/../uploads/covers/');
+define('GALLERY_UPLOAD_PATH', __DIR__ . '/../uploads/gallery/');
 
 /*
 |--------------------------------------------------------------------------
-| Upload URLs (Browser)
+| Upload URLs
 |--------------------------------------------------------------------------
 */
 
-define('UPLOAD_LOGOS_URL', BASE_URL . '/uploads/logos/');
-define('UPLOAD_COVERS_URL', BASE_URL . '/uploads/covers/');
-define('UPLOAD_GALLERY_URL', BASE_URL . '/uploads/gallery/');
-
-/*
-|--------------------------------------------------------------------------
-| Default Images
-|--------------------------------------------------------------------------
-*/
-
-define('DEFAULT_LOGO', BASE_URL . '/assets/images/default-business.png');
-define('DEFAULT_COVER', BASE_URL . '/assets/images/default-cover.jpg');
-
-/*
-|--------------------------------------------------------------------------
-| Error Reporting
-|--------------------------------------------------------------------------
-| During development:
-*/
-
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-/*
-|--------------------------------------------------------------------------
-| Production
-|--------------------------------------------------------------------------
-| When the site goes live, use:
-|
-| error_reporting(0);
-| ini_set('display_errors', 0);
-|--------------------------------------------------------------------------
-*/
+define('LOGO_UPLOAD_URL', BASE_URL . '/uploads/logos/');
+define('COVER_UPLOAD_URL', BASE_URL . '/uploads/covers/');
+define('GALLERY_UPLOAD_URL', BASE_URL . '/uploads/gallery/');

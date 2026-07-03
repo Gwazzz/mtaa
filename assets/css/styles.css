@@ -1,17 +1,131 @@
+/* ==========================================
+   MTAA v1.0
+   Main Stylesheet
+========================================== */
+@import url("navbar.css");
+@import url("hero.css");
+:root{
+    --primary:#0d6efd;
+    --success:#198754;
+    --warning:#ffc107;
+    --dark:#212529;
+    --light:#f8f9fa;
+    --white:#ffffff;
+    --border:#e9ecef;
+}
+
 body{
-    background:#f8f9fa;
+    font-family: "Inter", Arial, sans-serif;
+    background:var(--light);
+    color:#333;
+}
+
+/* Headings */
+
+h1,h2,h3,h4,h5,h6{
+    font-family:"Poppins", Arial, sans-serif;
+    font-weight:700;
+}
+
+/* Navbar */
+
+.navbar{
+    background:#fff;
+    box-shadow:0 2px 15px rgba(0,0,0,.08);
 }
 
 .navbar-brand{
-    font-size:1.7rem;
-    font-weight:bold;
+    font-size:1.8rem;
+    font-weight:700;
+    color:var(--primary)!important;
 }
+
+/* Hero */
+
+.hero{
+    background:linear-gradient(rgba(13,110,253,.85),
+              rgba(13,110,253,.85)),
+              url("../images/branding/hero-bg.jpg");
+    background-size:cover;
+    background-position:center;
+    color:#fff;
+    padding:90px 0;
+    border-radius:20px;
+}
+
+.hero h1{
+    font-size:3rem;
+}
+
+.hero p{
+    font-size:1.2rem;
+}
+
+/* Search */
+
+.search-box{
+    background:#fff;
+    border-radius:60px;
+    padding:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+/* Cards */
 
 .card{
     border:none;
-    border-radius:15px;
+    border-radius:18px;
+    transition:.3s;
+    overflow:hidden;
 }
 
-.btn-success{
+.card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 15px 30px rgba(0,0,0,.12);
+}
+
+/* Category */
+
+.category-card{
+    text-align:center;
+    padding:30px 15px;
+}
+
+.category-icon{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    background:#eef4ff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:auto;
+    margin-bottom:20px;
+    font-size:32px;
+    color:var(--primary);
+}
+
+/* Buttons */
+
+.btn{
     border-radius:10px;
+    padding:10px 20px;
+}
+
+/* Stats */
+
+.stat-box{
+    text-align:center;
+    padding:30px;
+}
+
+.stat-box h2{
+    color:var(--primary);
+    font-size:2.4rem;
+}
+
+/* Footer */
+
+footer{
+    margin-top:80px;
 }

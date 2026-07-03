@@ -1,15 +1,24 @@
 <?php
 
-session_start();
+/**
+ * MTAA Authentication
+ */
 
-if(
-!isset($_SESSION["user_id"])
-){
+function isLoggedIn()
+{
+    return isset($_SESSION['user_id']);
+}
 
-header(
-"Location:login.php"
-);
+function requireLogin()
+{
+    if (!isLoggedIn()) {
+        redirect(BASE_URL . '/login.php');
+    }
+}
 
-exit();
+function logout()
+{
+    session_destroy();
 
+    redirect(BASE_URL);
 }

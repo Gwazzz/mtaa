@@ -1,57 +1,21 @@
 <?php
 
-/**
- * ======================================================
- * MTAA DIRECTORY
- * Database Connection
- * ======================================================
- */
-
-require_once __DIR__ . '/config.php';
-
-/*
-|--------------------------------------------------------------------------
-| Database Credentials
-|--------------------------------------------------------------------------
-*/
-
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'mtaa');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-
-/*
-|--------------------------------------------------------------------------
-| Create Connection
-|--------------------------------------------------------------------------
-*/
+$host = "localhost";
+$user = "root";
+$password = "";
+$database = "mtaa";
 
 $conn = new mysqli(
-    DB_HOST,
-    DB_USER,
-    DB_PASS,
-    DB_NAME
+    $host,
+    $user,
+    $password,
+    $database
 );
 
-/*
-|--------------------------------------------------------------------------
-| Check Connection
-|--------------------------------------------------------------------------
-*/
+if ($conn->connect_error) {
 
-if ($conn->connect_errno) {
-
-    die(
-        "Database Connection Failed : " .
-        $conn->connect_error
-    );
+    die("Database connection failed.");
 
 }
-
-/*
-|--------------------------------------------------------------------------
-| Character Set
-|--------------------------------------------------------------------------
-*/
 
 $conn->set_charset("utf8mb4");

@@ -1,212 +1,152 @@
 <?php
 
 /**
- * ======================================================
- * MTAA DIRECTORY
- * Common Functions
- * ======================================================
+ * ---------------------------------------------------------
+ * MTAA Database Functions
+ * ---------------------------------------------------------
  */
 
-require_once __DIR__ . '/config.php';
-
-/*
-|--------------------------------------------------------------------------
-| Generate Full URL
-|--------------------------------------------------------------------------
-*/
-
-function url($path = '')
-{
-    return rtrim(BASE_URL, '/') . '/' . ltrim($path, '/');
+if (!defined('BASE_URL')) {
+    exit('No direct script access allowed.');
 }
 
-/*
-|--------------------------------------------------------------------------
-| Redirect
-|--------------------------------------------------------------------------
-*/
-
-function redirect($path)
+/**
+ * Get all active categories
+ */
+function getCategories()
 {
-    header("Location: " . url($path));
-    exit;
+    global $conn;
+
+    $sql = "
+        SELECT *
+        FROM categories
+        WHERE status='active'
+        ORDER BY name ASC
+    ";
+
+    return $conn->query($sql);
 }
 
-/*
-|--------------------------------------------------------------------------
-| Escape Output
-|--------------------------------------------------------------------------
-*/
-
-function e($string)
+/**
+ * Get featured businesses
+ */
+function getFeaturedBusinesses($limit = 6)
 {
-    return htmlspecialchars($string ?? '', ENT_QUOTES, 'UTF-8');
+    global $conn;
+
+    $limit = (int)$limit;
+
+    $sql = "
+        SELECT *
+        FROM businesses
+        WHERE status='approved'
+        AND featured = 1
+        ORDER BY rating DESC, views DESC
+        LIMIT $limit
+    ";
+
+    return $conn->query($sql);
 }
 
-/*
-|--------------------------------------------------------------------------
-| Create Slug
-|--------------------------------------------------------------------------
-*/
-
-function slugify($text)
+/**
+ * Get latest businesses
+ */
+function getLatestBusinesses($limit = 6)
 {
-    $text = strtolower(trim($text));
+    global $conn;
 
-    $text = preg_replace('/[^a-z0-9\s-]/', '', $text);
+    $limit = (int)$limit;
 
-    $text = preg_replace('/[\s-]+/', '-', $text);
+    $sql = "
+        SELECT *
+        FROM businesses
+        WHERE status='approved'
+        ORDER BY created_at DESC
+        LIMIT $limit
+    ";
 
-    return trim($text, '-');
+    return $conn->query($sql);
 }
 
-/*
-|--------------------------------------------------------------------------
-| Login Checks
-|--------------------------------------------------------------------------
-*/
-
-function isLoggedIn()
+/**
+ * Get business by slug
+ */
+function getBusinessBySlug($slug)
 {
-    return isset($_SESSION['user_id']);
+    global $conn;
+
+    $stmt = $conn->prepare("
+        SELECT
+            businesses.*,
+            categories.name AS category_name
+        FROM businesses
+        LEFT JOIN categories
+            ON businesses.category_id = categories.id
+        WHERE businesses.slug = ?
+        LIMIT 1
+    ");
+
+    $stmt->bind_param("s", $slug);
+    $stmt->execute();
+
+    return $stmt->get_result()->fetch_assoc();
 }
 
-function isAdmin()
+/**
+ * Get site statistics
+ */
+function getStatistics()
 {
-    return isset($_SESSION['role']) &&
-           $_SESSION['role'] === 'admin';
-}
+    global $conn;
 
-function isOwner()
-{
-    return isset($_SESSION['role']) &&
-           $_SESSION['role'] === 'owner';
-}
+    $stats = [];
 
-/*
-|--------------------------------------------------------------------------
-| Require Login
-|--------------------------------------------------------------------------
-*/
+    $stats['businesses'] = $conn->query("
+        SELECT COUNT(*) AS total
+        FROM businesses
+        WHERE status='approved'
+    ")->fetch_assoc()['total'];
 
-function requireLogin()
-{
-    if (!isLoggedIn()) {
-        redirect('login.php');
-    }
-}
+    $stats['categories'] = $conn->query("
+        SELECT COUNT(*) AS total
+        FROM categories
+        WHERE status='active'
+    ")->fetch_assoc()['total'];
 
-/*
-|--------------------------------------------------------------------------
-| Business URL
-|--------------------------------------------------------------------------
-*/
+    $stats['cities'] = $conn->query("
+        SELECT COUNT(DISTINCT city) AS total
+        FROM businesses
+        WHERE status='approved'
+    ")->fetch_assoc()['total'];
 
-function businessUrl($slug)
-{
-    return url('business/' . $slug);
-}
+    // Avoid errors if the reviews table doesn't exist yet.
+    $check = $conn->query("SHOW TABLES LIKE 'reviews'");
 
-/*
-|--------------------------------------------------------------------------
-| Category URL
-|--------------------------------------------------------------------------
-*/
-
-function categoryUrl($slug)
-{
-    return url('category/' . $slug);
-}
-
-/*
-|--------------------------------------------------------------------------
-| City URL
-|--------------------------------------------------------------------------
-*/
-
-function cityUrl($city)
-{
-    return url('city/' . urlencode(strtolower($city)));
-}
-
-/*
-|--------------------------------------------------------------------------
-| Upload Image
-|--------------------------------------------------------------------------
-*/
-
-function uploadImage($file, $destination)
-{
-    if (
-        empty($file['name']) ||
-        $file['error'] !== UPLOAD_ERR_OK
-    ) {
-        return null;
+    if ($check && $check->num_rows > 0) {
+        $stats['reviews'] = $conn->query("
+            SELECT COUNT(*) AS total
+            FROM reviews
+        ")->fetch_assoc()['total'];
+    } else {
+        $stats['reviews'] = 0;
     }
 
-    $extension = strtolower(
-        pathinfo($file['name'], PATHINFO_EXTENSION)
-    );
-
-    $allowed = ['jpg', 'jpeg', 'png', 'webp'];
-
-    if (!in_array($extension, $allowed)) {
-        return null;
-    }
-
-    $filename = uniqid() . '.' . $extension;
-
-    move_uploaded_file(
-        $file['tmp_name'],
-        $destination . $filename
-    );
-
-    return $filename;
+    return $stats;
 }
 
-/*
-|--------------------------------------------------------------------------
-| Get Site Setting
-|--------------------------------------------------------------------------
-*/
-
-function getSetting($conn, $field)
+/**
+ * Increment business views
+ */
+function incrementBusinessViews($slug)
 {
-    $allowed = [
-        'site_name',
-        'site_email',
-        'site_phone',
-        'site_logo',
-        'facebook',
-        'instagram',
-        'twitter',
-        'youtube'
-    ];
+    global $conn;
 
-    if (!in_array($field, $allowed)) {
-        return null;
-    }
+    $stmt = $conn->prepare("
+        UPDATE businesses
+        SET views = views + 1
+        WHERE slug = ?
+    ");
 
-    $result = $conn->query("SELECT * FROM settings LIMIT 1");
-
-    if (!$result || $result->num_rows === 0) {
-        return null;
-    }
-
-    $settings = $result->fetch_assoc();
-
-    return $settings[$field] ?? null;
-}
-
-/*
-|--------------------------------------------------------------------------
-| Active Menu
-|--------------------------------------------------------------------------
-*/
-
-function activeMenu($page)
-{
-    return basename($_SERVER['PHP_SELF']) === $page
-        ? 'active'
-        : '';
+    $stmt->bind_param("s", $slug);
+    $stmt->execute();
 }
