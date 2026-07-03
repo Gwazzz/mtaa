@@ -1,0 +1,78 @@
+    </div>
+
+    <footer class="bg-dark text-white mt-5">
+
+        <div class="container py-5">
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <h5><?= SITE_NAME ?></h5>
+
+                    <p>
+                        Find trusted local businesses across Kenya.
+                    </p>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <h5>Quick Links</h5>
+
+                    <ul class="list-unstyled">
+
+                        <li>
+                            <a href="<?= url(); ?>" class="text-white text-decoration-none">
+                                Home
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="<?= url('search.php'); ?>" class="text-white text-decoration-none">
+                                Businesses
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="<?= url('category.php'); ?>" class="text-white text-decoration-none">
+                                Categories
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <h5>Contact</h5>
+
+                    <p>Email: info@mtaa.co.ke</p>
+
+                    <p>Phone: +254 700 000000</p>
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <div class="text-center">
+
+                &copy; <?= date('Y'); ?>
+
+                <?= SITE_NAME ?>
+
+                All Rights Reserved.
+
+            </div>
+
+        </div>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

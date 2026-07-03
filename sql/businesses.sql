@@ -1,0 +1,20 @@
+CREATE TABLE categories(
+id INT AUTO_INCREMENT PRIMARY KEY,
+name VARCHAR(100)
+);CREATE TABLE businesses(
+id INT AUTO_INCREMENT PRIMARY KEY,
+owner_id INT,
+name VARCHAR(255),
+category_id INT,
+description TEXT,
+phone VARCHAR(30),
+email VARCHAR(100),
+website VARCHAR(255),
+location VARCHAR(255),
+address TEXT,
+logo VARCHAR(255),
+verified TINYINT(1) DEFAULT 0,
+featured TINYINT(1) DEFAULT 0,
+rating DECIMAL(2,1) DEFAULT 0,
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

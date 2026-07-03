@@ -1,0 +1,17 @@
+body{
+    background:#f8f9fa;
+}
+
+.navbar-brand{
+    font-size:1.7rem;
+    font-weight:bold;
+}
+
+.card{
+    border:none;
+    border-radius:15px;
+}
+
+.btn-success{
+    border-radius:10px;
+}

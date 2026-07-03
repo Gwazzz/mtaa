@@ -1,0 +1,2 @@
+ALTER TABLE businesses
+ADD COLUMN owner_id INT NOT NULL AFTER id;

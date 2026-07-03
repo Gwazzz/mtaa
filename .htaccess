@@ -1,0 +1,7 @@
+RewriteEngine On
+
+RewriteRule ^business/([a-zA-Z0-9-]+)/?$ business.php?slug=$1 [L,QSA]
+
+RewriteRule ^category/([a-zA-Z0-9-]+)/?$ category.php?slug=$1 [L,QSA]
+
+RewriteRule ^city/([a-zA-Z0-9-]+)/?$ city.php?slug=$1 [L,QSA]
