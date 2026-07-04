@@ -1,39 +1,30 @@
 <?php
 
 /**
- * ---------------------------------------------------------
+ * ----------------------------------------------------
  * MTAA Configuration
- * ---------------------------------------------------------
+ * ----------------------------------------------------
  */
 
-define('SITE_NAME', 'MTAA');
+// Detect local or live server
+$isLocal = in_array($_SERVER['HTTP_HOST'], [
+    'localhost',
+    '127.0.0.1'
+]);
 
-define('SITE_TAGLINE', 'Find Trusted Businesses');
+if ($isLocal) {
 
-define('SITE_URL', 'http://localhost/mtaa');
+    define('SITE_URL', 'http://localhost/mtaa');
+
+} else {
+
+    define('SITE_URL', 'https://mtaa.co.ke');   // Change to your real domain
+
+}
 
 define('BASE_URL', SITE_URL);
 
-define('COUNTRY', 'Kenya');
+define('SITE_NAME', 'MTAA');
+define('SITE_TAGLINE', 'Find Trusted Businesses in Kenya');
 
-define('DEFAULT_CITY', 'Nairobi');
-
-/*
-|--------------------------------------------------------------------------
-| Upload Directories
-|--------------------------------------------------------------------------
-*/
-
-define('LOGO_UPLOAD_PATH', __DIR__ . '/../uploads/logos/');
-define('COVER_UPLOAD_PATH', __DIR__ . '/../uploads/covers/');
-define('GALLERY_UPLOAD_PATH', __DIR__ . '/../uploads/gallery/');
-
-/*
-|--------------------------------------------------------------------------
-| Upload URLs
-|--------------------------------------------------------------------------
-*/
-
-define('LOGO_UPLOAD_URL', BASE_URL . '/uploads/logos/');
-define('COVER_UPLOAD_URL', BASE_URL . '/uploads/covers/');
-define('GALLERY_UPLOAD_URL', BASE_URL . '/uploads/gallery/');
+date_default_timezone_set('Africa/Nairobi');

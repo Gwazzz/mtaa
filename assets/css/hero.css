@@ -1,51 +1,81 @@
-.hero{
+.hero {
+    padding: 100px 0;
+    background:
+        linear-gradient(
+            rgba(13,110,253,.85),
+            rgba(13,110,253,.85)
+        ),
+        url("../images/branding/hero-bg.jpg") center center / cover no-repeat;
 
-    padding:100px 0;
-
-    background:linear-gradient(
-        rgba(13,110,253,.85),
-        rgba(13,110,253,.85)
-    ),
-    url("../images/branding/hero-bg.jpg");
-
-    background-size:cover;
-    background-position:center;
-
-    color:#fff;
+    color: #fff;
 }
 
-.hero h1{
-
-    font-size:3.2rem;
-    line-height:1.2;
+.hero h1 {
+    font-size: 3.2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 20px;
 }
 
-.hero p{
-
-    font-size:1.15rem;
-    opacity:.95;
+.hero p {
+    font-size: 1.15rem;
+    opacity: .95;
+    margin-bottom: 30px;
 }
 
-.search-box{
+.search-box {
+    background: #fff;
+    padding: 20px;
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.18);
+}
 
-    background:#fff;
+.search-box input,
+.search-box select {
+    border-radius: 10px;
+    min-height: 48px;
+}
 
-    padding:18px;
+.search-box button {
+    min-height: 48px;
+    border-radius: 10px;
+}
 
-    border-radius:18px;
+/* Tablet */
 
-    box-shadow:0 15px 40px rgba(0,0,0,.18);
+@media (max-width: 992px) {
+
+    .hero {
+
+        padding: 80px 0;
+
+        text-align: center;
+    }
+
+    .hero h1 {
+
+        font-size: 2.6rem;
+    }
 
 }
 
-.search-box input{
+/* Mobile */
 
-    border-radius:10px;
+@media (max-width: 576px) {
 
-}
+    .hero {
 
-.search-box button{
+        padding: 60px 0;
+    }
 
-    border-radius:10px;
+    .hero h1 {
+
+        font-size: 2rem;
+    }
+
+    .hero p {
+
+        font-size: 1rem;
+    }
 
 }

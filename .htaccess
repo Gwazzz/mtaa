@@ -1,7 +1,20 @@
 RewriteEngine On
 
+# Skip existing files and folders
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Business
 RewriteRule ^business/([a-zA-Z0-9-]+)/?$ business.php?slug=$1 [L,QSA]
 
+# Category
 RewriteRule ^category/([a-zA-Z0-9-]+)/?$ category.php?slug=$1 [L,QSA]
 
-RewriteRule ^city/([a-zA-Z0-9-]+)/?$ city.php?slug=$1 [L,QSA]
+# Search
+RewriteRule ^search/?$ search.php [L]
+
+# About
+RewriteRule ^about/?$ about.php [L]
+
+# Contact
+RewriteRule ^contact/?$ contact.php [L]
