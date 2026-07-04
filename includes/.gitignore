@@ -1,0 +1,21 @@
+# XAMPP
+.DS_Store
+Thumbs.db
+
+# Temporary files
+.tmp.driveupload/
+*.tmp
+
+# Logs
+*.log
+
+# Uploads (keep folder, ignore contents)
+uploads/*
+!uploads/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+desktop.ini
