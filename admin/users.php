@@ -1,26 +1,31 @@
 <?php
 
-include "admin-auth.php";
-include "../includes/db.php";
+require_once "../includes/bootstrap.php";
+require_once "admin-auth.php";
 
-$users =
-$conn->query(
-"
-SELECT *
-FROM users
-ORDER BY id DESC
-"
-);
+$stmt = $pdo->query("
+    SELECT
+        id,
+        fullname,
+        email,
+        role,
+        created_at
+    FROM users
+    ORDER BY id DESC
+");
+
+$users = $stmt->fetchAll();
 
 ?>
 
 <!DOCTYPE html>
-
-<html>
+<html lang="en">
 
 <head>
 
-<title>Users</title>
+<meta charset="UTF-8">
+
+<title>Manage Users</title>
 
 <link
 href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -32,50 +37,100 @@ rel="stylesheet">
 
 <div class="container mt-5">
 
-<h2>
-Manage Users
-</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
 
-<table
-class="table table-bordered">
+<h2>Manage Users</h2>
+
+<span class="badge bg-primary">
+
+<?= count($users) ?> Users
+
+</span>
+
+</div>
+
+<?php if (empty($users)): ?>
+
+<div class="alert alert-info">
+
+No users found.
+
+</div>
+
+<?php else: ?>
+
+<table class="table table-bordered table-hover align-middle">
+
+<thead class="table-dark">
 
 <tr>
 
 <th>ID</th>
-<th>Name</th>
+
+<th>Full Name</th>
+
 <th>Email</th>
+
 <th>Role</th>
+
+<th>Joined</th>
 
 </tr>
 
-<?php while(
-$user =
-$users->fetch_assoc()
-){ ?>
+</thead>
+
+<tbody>
+
+<?php foreach ($users as $user): ?>
 
 <tr>
 
+<td><?= $user['id']; ?></td>
+
+<td><?= htmlspecialchars($user['fullname']); ?></td>
+
+<td><?= htmlspecialchars($user['email']); ?></td>
+
 <td>
-<?php echo $user["id"]; ?>
+
+<?php
+
+switch ($user['role']) {
+
+    case 'admin':
+        echo '<span class="badge bg-danger">Admin</span>';
+        break;
+
+    case 'owner':
+        echo '<span class="badge bg-success">Business Owner</span>';
+        break;
+
+    default:
+        echo '<span class="badge bg-secondary">User</span>';
+
+}
+
+?>
+
 </td>
 
 <td>
-<?php echo $user["fullname"]; ?>
-</td>
 
-<td>
-<?php echo $user["email"]; ?>
-</td>
+<?= !empty($user['created_at'])
+    ? date('d M Y', strtotime($user['created_at']))
+    : '-'; ?>
 
-<td>
-<?php echo $user["role"]; ?>
 </td>
 
 </tr>
 
-<?php } ?>
+<?php endforeach; ?>
+
+</tbody>
 
 </table>
+
+<?php endif; ?>
 
 </div>
 

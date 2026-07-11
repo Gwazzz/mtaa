@@ -1,2 +1,0 @@
-ALTER TABLE businesses
-ADD COLUMN user_id INT NOT NULL;

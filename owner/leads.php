@@ -1,39 +1,35 @@
 <?php
 
-include "../includes/auth.php";
-include "../includes/db.php";
+require_once "../includes/bootstrap.php";
+require_once "../includes/auth.php";
 
-$user_id =
-$_SESSION["user_id"];
+$user_id = $_SESSION['user_id'];
 
-$result =
-$conn->query(
-"
-SELECT
+$stmt = $pdo->prepare("
+    SELECT
+        leads.*,
+        businesses.business_name
+    FROM leads
+    INNER JOIN businesses
+        ON leads.business_id = businesses.id
+    WHERE businesses.owner_id = ?
+    ORDER BY leads.id DESC
+");
 
-leads.*,
-businesses.business_name
+$stmt->execute([$user_id]);
 
-FROM leads
-
-LEFT JOIN businesses
-ON leads.business_id =
-businesses.id
-
-WHERE businesses.owner_id =
-$user_id
-
-ORDER BY leads.id DESC
-"
-);
+$leads = $stmt->fetchAll();
 
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
 
-<title>Leads</title>
+<meta charset="UTF-8">
+
+<title>Customer Leads</title>
 
 <link
 href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -45,52 +41,62 @@ rel="stylesheet">
 
 <div class="container mt-5">
 
-<h2>
-Customer Leads
-</h2>
+<h2 class="mb-4">Customer Leads</h2>
 
-<table
-class="table table-bordered">
+<?php if (empty($leads)): ?>
+
+<div class="alert alert-info">
+
+No customer leads yet.
+
+</div>
+
+<?php else: ?>
+
+<table class="table table-bordered table-hover">
+
+<thead class="table-dark">
 
 <tr>
 
 <th>Business</th>
+
 <th>Name</th>
+
 <th>Phone</th>
+
 <th>Message</th>
 
 </tr>
 
-<?php while(
-$row =
-$result->fetch_assoc()
-){ ?>
+</thead>
+
+<tbody>
+
+<?php foreach ($leads as $row): ?>
 
 <tr>
 
-<td>
-<?php echo $row["business_name"]; ?>
-</td>
+<td><?= htmlspecialchars($row['business_name']) ?></td>
 
-<td>
-<?php echo $row["name"]; ?>
-</td>
+<td><?= htmlspecialchars($row['name']) ?></td>
 
-<td>
-<?php echo $row["phone"]; ?>
-</td>
+<td><?= htmlspecialchars($row['phone']) ?></td>
 
-<td>
-<?php echo $row["message"]; ?>
-</td>
+<td><?= nl2br(htmlspecialchars($row['message'])) ?></td>
 
 </tr>
 
-<?php } ?>
+<?php endforeach; ?>
+
+</tbody>
 
 </table>
+
+<?php endif; ?>
 
 </div>
 
 </body>
+
 </html>

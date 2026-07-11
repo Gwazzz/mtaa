@@ -1,88 +1,47 @@
-<div class="col-lg-4 col-md-6 mb-4">
+<div class="col-lg-4 mb-4">
 
-    <div class="card business-card h-100 shadow-sm">
+<div class="card h-100 shadow-sm">
 
-        <?php if(!empty($business['logo'])): ?>
+<?php if($business['cover_image']): ?>
 
-            <img
-                src="<?= BASE_URL ?>/uploads/logos/<?= htmlspecialchars($business['logo']) ?>"
-                class="card-img-top"
-                alt="<?= htmlspecialchars($business['business_name']) ?>"
-                style="height:220px;object-fit:cover;">
+<img
+src="<?= BASE_URL ?>/uploads/covers/<?= e($business['cover_image']) ?>"
+class="card-img-top"
+style="height:200px;object-fit:cover;">
 
-        <?php else: ?>
+<?php endif; ?>
 
-            <img
-                src="<?= BASE_URL ?>/assets/images/placeholders/business.jpg"
-                class="card-img-top"
-                alt="Business">
+<div class="card-body">
 
-        <?php endif; ?>
+<h5>
 
-        <div class="card-body">
+<?= e($business['business_name']) ?>
 
-            <h5 class="card-title">
+</h5>
 
-                <?= htmlspecialchars($business['business_name']) ?>
+<p class="text-muted">
 
-            </h5>
+<?= e($business['city']) ?>,
+<?= e($business['county']) ?>
 
-            <p class="text-muted">
+</p>
 
-                <i class="fa-solid fa-location-dot"></i>
+<p>
 
-                <?= htmlspecialchars($business['city']) ?>
+⭐ <?= number_format($business['rating'],1) ?>
 
-            </p>
+</p>
 
-            <p>
+<a
+href="<?= BASE_URL ?>/business/<?= e($business['slug']) ?>"
+class="btn btn-primary">
 
-                ⭐ <?= number_format((float)$business['rating'],1) ?>/5
+View Business
 
-            </p>
+</a>
 
-            <?php if($business['verified']): ?>
+</div>
 
-                <span class="badge bg-primary">
-
-                    Verified
-
-                </span>
-
-            <?php endif; ?>
-
-            <?php if($business['featured']): ?>
-
-                <span class="badge bg-warning text-dark">
-
-                    Featured
-
-                </span>
-
-            <?php endif; ?>
-
-            <p class="mt-3 text-muted">
-
-                <i class="fa-solid fa-eye"></i>
-
-                <?= (int)$business['views'] ?> Views
-
-            </p>
-
-        </div>
-
-        <div class="card-footer bg-white border-0">
-
-            <a
-                href="<?= BASE_URL ?>/business/<?= urlencode($business['slug']) ?>"
-                class="btn btn-primary w-100">
-
-                View Business
-
-            </a>
-
-        </div>
-
-    </div>
+</div>
 
 </div>

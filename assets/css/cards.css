@@ -72,3 +72,32 @@
     font-weight:700;
 
 }
+.category-card{
+    transition:all .3s ease;
+    border-radius:18px;
+}
+
+.category-card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 15px 35px rgba(0,0,0,.12)!important;
+}
+
+.category-icon{
+    width:80px;
+    height:80px;
+    margin:auto;
+    border-radius:50%;
+    background:#fff4eb;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.category-icon i{
+    font-size:34px;
+    color:#ff6600;
+}
+
+.category-card .btn{
+    border-radius:30px;
+}

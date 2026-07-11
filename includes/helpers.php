@@ -15,6 +15,14 @@ function e($value)
 }
 
 /**
+ * Build URL
+ */
+function url($path = '')
+{
+    return BASE_URL . ($path ? '/' . ltrim($path, '/') : '');
+}
+
+/**
  * Redirect
  */
 function redirect($url)
@@ -29,7 +37,6 @@ function redirect($url)
 function slugify($text)
 {
     $text = strtolower(trim($text));
-
     $text = preg_replace('/[^a-z0-9]+/', '-', $text);
 
     return trim($text, '-');
@@ -68,7 +75,7 @@ function currentUrl()
 }
 
 /**
- * Go back to previous page
+ * Go back
  */
 function back()
 {

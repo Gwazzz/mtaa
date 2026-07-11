@@ -71,7 +71,7 @@
                     <li class="nav-item">
 
                         <a class="btn btn-outline-danger ms-2"
-                           href="<?= BASE_URL ?>/logout.php">
+                           href="<?= BASE_URL ?>/auth/logout.php">
 
                             Logout
 
@@ -84,7 +84,7 @@
                     <li class="nav-item">
 
                         <a class="nav-link"
-                           href="<?= BASE_URL ?>/login.php">
+                           href="<?= BASE_URL ?>/auth/login.php">
 
                             Login
 
@@ -95,7 +95,7 @@
                     <li class="nav-item">
 
                         <a class="btn btn-primary ms-2"
-                           href="<?= BASE_URL ?>/register.php">
+                           href="<?= BASE_URL ?>/owner/add-business.php">
 
                             Register Business
 

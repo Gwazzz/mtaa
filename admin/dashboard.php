@@ -1,129 +1,35 @@
 <?php
 
-include "admin-auth.php";
-include "../includes/db.php";
+require_once __DIR__.'/../includes/bootstrap.php';
 
-$users =
-$conn->query(
-"SELECT COUNT(*) total FROM users"
-)->fetch_assoc()["total"];
+requireRole('admin');
 
-$businesses =
-$conn->query(
-"SELECT COUNT(*) total FROM businesses"
-)->fetch_assoc()["total"];
+$pageTitle="Dashboard";
 
-$pending =
-$conn->query(
-"
-SELECT COUNT(*) total
-FROM businesses
-WHERE status='pending'
-"
-)->fetch_assoc()["total"];
-
+include 'partials/header.php';
+include 'partials/sidebar.php';
 ?>
 
-<!DOCTYPE html>
-<html>
-
-<head>
-
-<title>Admin Dashboard</title>
-
-<link
-href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-rel="stylesheet">
-
-</head>
-
-<body>
-
-<div class="container mt-5">
-
-<h1>
-Admin Dashboard
-</h1>
-
-<div class="row mt-4">
-
-<div class="col-md-4">
-
-<div class="card shadow">
-
-<div class="card-body">
-
-<h5>Total Users</h5>
+<div class="container-fluid p-4">
 
 <h2>
-<?php echo $users; ?>
+
+Dashboard
+
 </h2>
 
-</div>
+<p>
+
+Welcome back,
+
+<strong><?= e($_SESSION['fullname']) ?></strong>
+
+</p>
 
 </div>
 
-</div>
+<?php
 
-<div class="col-md-4">
+include 'partials/footer.php';
 
-<div class="card shadow">
-
-<div class="card-body">
-
-<h5>Total Businesses</h5>
-
-<h2>
-<?php echo $businesses; ?>
-</h2>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="col-md-4">
-
-<div class="card shadow">
-
-<div class="card-body">
-
-<h5>Pending Approval</h5>
-
-<h2>
-<?php echo $pending; ?>
-</h2>
-
-</div>
-
-</div>
-
-</div>
-
-</div>
-
-<div class="mt-5">
-
-<a
-href="businesses.php"
-class="btn btn-primary">
-
-Manage Businesses
-
-</a>
-
-<a
-href="users.php"
-class="btn btn-success">
-
-Manage Users
-
-</a>
-
-</div>
-
-</div>
-
-</body>
-</html>
+?>

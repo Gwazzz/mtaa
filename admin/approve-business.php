@@ -1,29 +1,21 @@
 <?php
 
 include "admin-auth.php";
-include "../includes/db.php";
+require_once "../includes/bootstrap.php";
 
-$id =
-(int)$_GET["id"];
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
-$stmt =
-$conn->prepare(
-"
-UPDATE businesses
-SET status='approved'
-WHERE id=?
-"
-);
+if (!$id) {
+    die("Invalid business ID.");
+}
 
-$stmt->bind_param(
-"i",
-$id
-);
+$stmt = $pdo->prepare("
+    UPDATE businesses
+    SET status = 'approved'
+    WHERE id = ?
+");
 
-$stmt->execute();
+$stmt->execute([$id]);
 
-header(
-"Location: businesses.php"
-);
-
+header("Location: businesses.php");
 exit();

@@ -1,38 +1,29 @@
 <?php
 
-include "../includes/auth.php";
-include "../includes/db.php";
+require_once "../includes/bootstrap.php";
+require_once "../includes/auth.php";
 
-$user_id =
-$_SESSION["user_id"];
+$user_id = $_SESSION['user_id'];
 
-$stmt =
-$conn->prepare(
-"
-SELECT *
-FROM businesses
-WHERE owner_id=?
-ORDER BY id DESC
-"
-);
+$stmt = $pdo->prepare("
+    SELECT *
+    FROM businesses
+    WHERE owner_id = ?
+    ORDER BY id DESC
+");
 
-$stmt->bind_param(
-"i",
-$user_id
-);
+$stmt->execute([$user_id]);
 
-$stmt->execute();
-
-$result =
-$stmt->get_result();
+$businesses = $stmt->fetchAll();
 
 ?>
 
 <!DOCTYPE html>
-
-<html>
+<html lang="en">
 
 <head>
+
+<meta charset="UTF-8">
 
 <title>My Businesses</title>
 
@@ -46,134 +37,132 @@ rel="stylesheet">
 
 <div class="container mt-5">
 
-<h2>
-My Businesses
-</h2>
+<h2 class="mb-4">My Businesses</h2>
 
-<table
-class="table table-bordered">
+<?php if (empty($businesses)): ?>
+
+<div class="alert alert-info">
+
+You haven't added any businesses yet.
+
+</div>
+
+<a href="add-business.php" class="btn btn-primary">
+
+Add Your First Business
+
+</a>
+
+<?php else: ?>
+
+<table class="table table-bordered table-hover align-middle">
+
+<thead class="table-dark">
 
 <tr>
 
-<th>Logo
-<td>
+<th>Logo</th>
 
-<a
-href="gallery.php?business_id=<?php echo $row['id']; ?>"
-class="btn btn-primary btn-sm">
+<th>Business</th>
 
-Gallery
+<th>City</th>
 
-</a>
+<th>Status</th>
 
-</td></th>
+<th>Views</th>
 
-<th>Name
-<td>
-
-<a
-href="gallery.php?business_id=<?php echo $row['id']; ?>"
-class="btn btn-primary btn-sm">
-
-Gallery
-
-</a>
-
-</td></th>
-
-<th>City
-<td>
-
-<a
-href="gallery.php?business_id=<?php echo $row['id']; ?>"
-class="btn btn-primary btn-sm">
-
-Gallery
-
-</a>
-
-</td></th>
-
-<th>Status
-<td>
-
-<a
-href="gallery.php?business_id=<?php echo $row['id']; ?>"
-class="btn btn-primary btn-sm">
-
-Gallery
-
-</a>
-
-</td></th>
-
-<th>Views
-<td>
-
-<a
-href="gallery.php?business_id=<?php echo $row['id']; ?>"
-class="btn btn-primary btn-sm">
-
-Gallery
-
-</a>
-
-</td></th>
-<th>Gallery
-<td>
-
-<a
-href="gallery.php?business_id=<?php echo $row['id']; ?>"
-class="btn btn-primary btn-sm">
-
-Gallery
-
-</a>
-
-</td></th>
+<th width="180">Actions</th>
 
 </tr>
 
-<?php while(
-$row =
-$result->fetch_assoc()
-){ ?>
+</thead>
+
+<tbody>
+
+<?php foreach ($businesses as $row): ?>
 
 <tr>
 
 <td>
 
-<?php if($row["logo"]){ ?>
+<?php if (!empty($row['logo'])): ?>
 
 <img
-src="../uploads/logos/<?php echo $row['logo']; ?>"
-width="60">
+src="../uploads/logos/<?= htmlspecialchars($row['logo']) ?>"
+width="60"
+class="rounded">
 
-<?php } ?>
+<?php else: ?>
+
+<span class="text-muted">No Logo</span>
+
+<?php endif; ?>
 
 </td>
 
 <td>
-<?php echo $row["business_name"]; ?>
+
+<?= htmlspecialchars($row['business_name']) ?>
+
 </td>
 
 <td>
-<?php echo $row["city"]; ?>
+
+<?= htmlspecialchars($row['city']) ?>
+
 </td>
 
 <td>
-<?php echo $row["status"]; ?>
+
+<span class="badge bg-<?=
+$row['status'] == 'approved'
+? 'success'
+: ($row['status'] == 'pending'
+? 'warning text-dark'
+: 'secondary')
+?>">
+
+<?= ucfirst(htmlspecialchars($row['status'])) ?>
+
+</span>
+
 </td>
 
 <td>
-<?php echo $row["views"]; ?>
+
+<?= number_format($row['views']) ?>
+
+</td>
+
+<td>
+
+<a
+href="gallery.php?business_id=<?= $row['id'] ?>"
+class="btn btn-primary btn-sm">
+
+Gallery
+
+</a>
+
+<a
+href="edit-business.php?id=<?= $row['id'] ?>"
+class="btn btn-warning btn-sm">
+
+Edit
+
+</a>
+
 </td>
 
 </tr>
 
-<?php } ?>
+<?php endforeach; ?>
+
+</tbody>
 
 </table>
+
+<?php endif; ?>
 
 </div>
 

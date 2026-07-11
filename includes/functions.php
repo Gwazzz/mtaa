@@ -1,152 +1,173 @@
 <?php
 
-/**
- * ---------------------------------------------------------
- * MTAA Database Functions
- * ---------------------------------------------------------
- */
-
 if (!defined('BASE_URL')) {
     exit('No direct script access allowed.');
 }
 
-/**
- * Get all active categories
- */
+/*
+|--------------------------------------------------------------------------
+| Categories
+|--------------------------------------------------------------------------
+*/
+
 function getCategories()
 {
-    global $conn;
+    global $pdo;
 
-    $sql = "
+    $stmt = $pdo->query("
         SELECT *
         FROM categories
         WHERE status='active'
         ORDER BY name ASC
-    ";
+    ");
 
-    return $conn->query($sql);
+    return $stmt->fetchAll();
 }
 
-/**
- * Get featured businesses
- */
+/*
+|--------------------------------------------------------------------------
+| Featured Businesses
+|--------------------------------------------------------------------------
+*/
+
 function getFeaturedBusinesses($limit = 6)
 {
-    global $conn;
+    global $pdo;
 
-    $limit = (int)$limit;
-
-    $sql = "
+    $stmt = $pdo->prepare("
         SELECT *
         FROM businesses
         WHERE status='approved'
-        AND featured = 1
+        AND featured=1
         ORDER BY rating DESC, views DESC
-        LIMIT $limit
-    ";
+        LIMIT :lim
+    ");
 
-    return $conn->query($sql);
+    $stmt->bindValue(':lim', (int)$limit, PDO::PARAM_INT);
+    $stmt->execute();
+
+    return $stmt->fetchAll();
 }
 
-/**
- * Get latest businesses
- */
+/*
+|--------------------------------------------------------------------------
+| Latest Businesses
+|--------------------------------------------------------------------------
+*/
+
 function getLatestBusinesses($limit = 6)
 {
-    global $conn;
+    global $pdo;
 
-    $limit = (int)$limit;
-
-    $sql = "
+    $stmt = $pdo->prepare("
         SELECT *
         FROM businesses
         WHERE status='approved'
         ORDER BY created_at DESC
-        LIMIT $limit
-    ";
+        LIMIT :lim
+    ");
 
-    return $conn->query($sql);
+    $stmt->bindValue(':lim', (int)$limit, PDO::PARAM_INT);
+    $stmt->execute();
+
+    return $stmt->fetchAll();
 }
 
-/**
- * Get business by slug
- */
+/*
+|--------------------------------------------------------------------------
+| Business by slug
+|--------------------------------------------------------------------------
+*/
+
 function getBusinessBySlug($slug)
 {
-    global $conn;
+    global $pdo;
 
-    $stmt = $conn->prepare("
+    $stmt = $pdo->prepare("
         SELECT
-            businesses.*,
-            categories.name AS category_name
-        FROM businesses
-        LEFT JOIN categories
-            ON businesses.category_id = categories.id
-        WHERE businesses.slug = ?
+            b.*,
+            c.name AS category_name
+        FROM businesses b
+        LEFT JOIN categories c
+            ON b.category_id=c.id
+        WHERE b.slug=?
         LIMIT 1
     ");
 
-    $stmt->bind_param("s", $slug);
-    $stmt->execute();
+    $stmt->execute([$slug]);
 
-    return $stmt->get_result()->fetch_assoc();
+    return $stmt->fetch();
 }
 
-/**
- * Get site statistics
- */
+/*
+|--------------------------------------------------------------------------
+| Statistics
+|--------------------------------------------------------------------------
+*/
+
 function getStatistics()
 {
-    global $conn;
+    global $pdo;
 
-    $stats = [];
+    return [
 
-    $stats['businesses'] = $conn->query("
-        SELECT COUNT(*) AS total
-        FROM businesses
-        WHERE status='approved'
-    ")->fetch_assoc()['total'];
+        'businesses' => $pdo->query("
+            SELECT COUNT(*) FROM businesses
+            WHERE status='approved'
+        ")->fetchColumn(),
 
-    $stats['categories'] = $conn->query("
-        SELECT COUNT(*) AS total
-        FROM categories
-        WHERE status='active'
-    ")->fetch_assoc()['total'];
+        'categories' => $pdo->query("
+            SELECT COUNT(*) FROM categories
+            WHERE status='active'
+        ")->fetchColumn(),
 
-    $stats['cities'] = $conn->query("
-        SELECT COUNT(DISTINCT city) AS total
-        FROM businesses
-        WHERE status='approved'
-    ")->fetch_assoc()['total'];
+        'cities' => $pdo->query("
+            SELECT COUNT(DISTINCT city)
+            FROM businesses
+            WHERE status='approved'
+        ")->fetchColumn(),
 
-    // Avoid errors if the reviews table doesn't exist yet.
-    $check = $conn->query("SHOW TABLES LIKE 'reviews'");
+        'reviews' => tableExists('reviews')
+            ? $pdo->query("SELECT COUNT(*) FROM reviews")->fetchColumn()
+            : 0
 
-    if ($check && $check->num_rows > 0) {
-        $stats['reviews'] = $conn->query("
-            SELECT COUNT(*) AS total
-            FROM reviews
-        ")->fetch_assoc()['total'];
-    } else {
-        $stats['reviews'] = 0;
-    }
-
-    return $stats;
+    ];
 }
 
-/**
- * Increment business views
- */
+/*
+|--------------------------------------------------------------------------
+| Increment Views
+|--------------------------------------------------------------------------
+*/
+
 function incrementBusinessViews($slug)
 {
-    global $conn;
+    global $pdo;
 
-    $stmt = $conn->prepare("
+    $stmt = $pdo->prepare("
         UPDATE businesses
-        SET views = views + 1
-        WHERE slug = ?
+        SET views=views+1
+        WHERE slug=?
     ");
 
-    $stmt->bind_param("s", $slug);
-    $stmt->execute();
+    $stmt->execute([$slug]);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Check if table exists
+|--------------------------------------------------------------------------
+*/
+
+function tableExists($table)
+{
+    global $pdo;
+
+    $stmt = $pdo->prepare("
+        SHOW TABLES LIKE ?
+    ");
+
+    $stmt->execute([$table]);
+
+    return $stmt->fetchColumn() !== false;
 }

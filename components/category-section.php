@@ -1,19 +1,9 @@
 <?php
 
-$sql = "
-SELECT
-    id,
-    name,
-    slug,
-    icon,
-    description
-FROM categories
-WHERE status='active'
-ORDER BY name ASC
-LIMIT 8
-";
+use App\Services\CategoryService;
 
-$result = $conn->query($sql);
+$categoryService = new CategoryService($pdo);
+$categories = $categoryService->getFeatured();
 
 ?>
 
@@ -26,35 +16,29 @@ $result = $conn->query($sql);
             <div>
 
                 <h2 class="fw-bold">
-
                     Browse Categories
-
                 </h2>
 
                 <p class="text-muted">
-
                     Discover businesses by category.
-
                 </p>
 
             </div>
 
             <a href="<?= BASE_URL ?>/categories.php"
                class="btn btn-outline-primary">
-
                 View All
-
             </a>
 
         </div>
 
         <div class="row">
 
-            <?php while($category = $result->fetch_assoc()): ?>
+            <?php foreach ($categories as $category): ?>
 
-                <?php include __DIR__.'/category-card.php'; ?>
+                <?php include __DIR__ . '/category-card.php'; ?>
 
-            <?php endwhile; ?>
+            <?php endforeach; ?>
 
         </div>
 

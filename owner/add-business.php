@@ -1,296 +1,242 @@
 <?php
+require_once __DIR__ . '/../includes/bootstrap.php';
 
-include "../includes/auth.php";
-include "../includes/db.php";
-
-$message = "";
-
-if(isset($_POST["submit"])){
-
-    $owner_id = $_SESSION["user_id"];
-
-    $business_name = trim($_POST["business_name"]);
-    $category_id = (int)$_POST["category_id"];
-
-    $description = trim($_POST["description"]);
-    $phone = trim($_POST["phone"]);
-    $whatsapp = trim($_POST["whatsapp"]);
-
-    $email = trim($_POST["email"]);
-    $website = trim($_POST["website"]);
-
-    $address = trim($_POST["address"]);
-    $city = trim($_POST["city"]);
-    $area = trim($_POST["area"]);
-
-    /*
-    |--------------------------------------------------------------------------
-    | Generate Slug
-    |--------------------------------------------------------------------------
-    */
-
-    $slug = strtolower($business_name);
-    $slug = preg_replace('/[^a-z0-9]+/', '-', $slug);
-    $slug = trim($slug, '-');
-
-    $checkSlug = $conn->prepare("
-    SELECT id
-    FROM businesses
-    WHERE slug=?
-    ");
-
-    $checkSlug->bind_param("s",$slug);
-    $checkSlug->execute();
-
-    if($checkSlug->get_result()->num_rows > 0){
-
-        $slug .= "-" . time();
-
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Upload Logo
-    |--------------------------------------------------------------------------
-    */
-
-    $logo = "";
-
-    if(
-        isset($_FILES["logo"]) &&
-        $_FILES["logo"]["error"] == 0
-    ){
-
-        $ext = pathinfo(
-            $_FILES["logo"]["name"],
-            PATHINFO_EXTENSION
-        );
-
-        $logo = time() . "." . $ext;
-
-        move_uploaded_file(
-            $_FILES["logo"]["tmp_name"],
-            "../uploads/logos/" . $logo
-        );
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Insert Business
-    |--------------------------------------------------------------------------
-    */
-
-    $stmt = $conn->prepare("
-    INSERT INTO businesses
-    (
-        owner_id,
-        business_name,
-        slug,
-        category_id,
-        logo,
-        description,
-        phone,
-        whatsapp,
-        email,
-        website,
-        address,
-        city,
-        area,
-        rating,
-        views,
-        verified,
-        featured,
-        suspended,
-        status
-    )
-    VALUES
-    (
-        ?,?,?,?,?,?,?,?,?,?,?,?,?,?,
-        0,
-        0,
-        0,
-        0,
-        0,
-        'approved'
-    )
-    ");
-
-    $stmt->bind_param(
-        "ississsssssss",
-        $owner_id,
-        $business_name,
-        $slug,
-        $category_id,
-        $logo,
-        $description,
-        $phone,
-        $whatsapp,
-        $email,
-        $website,
-        $address,
-        $city,
-        $area
-    );
-
-    if($stmt->execute()){
-
-        $business_id = $conn->insert_id;
-
-        /*
-        |--------------------------------------------------------------------------
-        | Analytics Record
-        |--------------------------------------------------------------------------
-        */
-
-        $analytics = $conn->prepare("
-        INSERT INTO business_analytics
-        (
-            business_id
-        )
-        VALUES
-        (?)
-        ");
-
-        $analytics->bind_param(
-            "i",
-            $business_id
-        );
-
-        $analytics->execute();
-
-        $message = "
-        <div class='alert alert-success'>
-        Business added successfully.
-        </div>
-        ";
-
-    }else{
-
-        $message = "
-        <div class='alert alert-danger'>
-        ".$stmt->error."
-        </div>
-        ";
-
-    }
-
-}
-?>
-
-<!DOCTYPE html>
-<html>
-<head>
-
-<title>Add Business</title>
-
-<link
-href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-rel="stylesheet">
-
-</head>
-
-<body>
-
-<div class="container mt-5">
-
-<h2>Add Business</h2>
-
-<?php echo $message; ?>
-
-<form
-method="POST"
-enctype="multipart/form-data">
-
-<div class="mb-3">
-
-<label>Business Name</label>
-
-<input
-type="text"
-name="business_name"
-class="form-control"
-required>
-
-</div>
-
-<div class="mb-3">
-
-<label>Category</label>
-
-<select
-name="category_id"
-class="form-control"
-required>
-
-<option value="">Select Category</option>
-
-<?php
-
-$categories =
-$conn->query("
-SELECT *
-FROM categories
-ORDER BY name
+$stmt = $pdo->query("
+    SELECT id, name
+    FROM categories
+    WHERE status='active'
+    ORDER BY name
 ");
 
-while(
-$category =
-$categories->fetch_assoc()
-){
+$categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+
+$pageTitle = 'Register Your Business';
+
+include __DIR__ . '/../includes/header.php';
 ?>
 
-<option
-value="<?php echo $category['id']; ?>">
+<div class="container py-5">
 
-<?php echo $category['name']; ?>
+    <div class="wizard-container">
 
-</option>
+        <div class="wizard-header">
 
-<?php } ?>
+            <h1 class="mb-2">Register Your Business</h1>
 
-</select>
+            <p class="text-muted">
+                Join thousands of businesses reaching customers across Kenya.
+            </p>
+
+        </div>
+
+        <!-- Progress -->
+
+        <div class="progress mb-5" style="height:10px;">
+
+            <div
+                id="progressBar"
+                class="progress-bar bg-success"
+                role="progressbar"
+                style="width:16.66%">
+
+            </div>
+
+        </div>
+
+        <form
+
+id="businessWizard"
+method="POST"
+
+action="<?= BASE_URL ?>/owner/save-business.php"
+
+enctype="multipart/form-data">
+
+
+            <!-- STEP 1 -->
+
+            <section class="wizard-step active">
+
+    <h3 class="mb-4">Step 1 of 6</h3>
+
+    <h4 class="mb-4">Business Information</h4>
+
+    <div class="row">
+
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Business Name *</label>
+<input type="hidden" name="latitude" id="latitude">
+<input type="hidden" name="longitude" id="longitude">
+            <input
+                type="text"
+                class="form-control"
+                name="business_name"
+                required>
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+            <label class="form-label">Category *</label>
+
+            <select
+                class="form-select"
+                name="category_id"
+                required>
+
+                <option value="">Choose Category</option>
+
+                <?php foreach($categories as $category): ?>
+
+                    <option value="<?= $category['id']; ?>">
+
+                        <?= e($category['name']); ?>
+
+                    </option>
+
+                <?php endforeach; ?>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+            <label class="form-label">
+
+                County *
+
+            </label>
+
+            <select
+                class="form-select"
+                name="county"
+                required>
+
+                <option value="">Choose County</option>
+
+                <option>Nairobi</option>
+                <option>Kiambu</option>
+                <option>Nakuru</option>
+                <option>Machakos</option>
+                <option>Mombasa</option>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+            <label class="form-label">
+
+                Town *
+
+            </label>
+
+            <input
+    type="text"
+    class="form-control"
+    name="city"
+    placeholder="Thindigua"
+    required>
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+            <label class="form-label">
+
+                Area / Estate
+
+            </label>
+
+            <input
+                type="text"
+                class="form-control"
+                name="area">
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+            <label class="form-label">
+
+                Address
+
+            </label>
+
+            <input
+    type="text"
+    class="form-control"
+    name="address"
+    placeholder="Building, Street or Landmark">
+<div class="mt-3">
+
+    <button
+        type="button"
+        id="getLocation"
+        class="btn btn-outline-primary">
+
+        📍 Get My Current Location
+
+    </button>
+
+    <small class="text-muted d-block mt-2">
+
+        Click this while you are at your business location.
+
+    </small>
 
 </div>
+        </div>
 
-<div class="mb-3">
+    </div>
 
-<label>Logo</label>
+    <div class="text-end">
 
-<input
-type="file"
-name="logo"
-class="form-control">
+        <button
+            type="button"
+            class="btn btn-primary nextBtn">
 
-</div>
+            Next →
 
-<div class="mb-3">
+        </button>
 
-<label>Description</label>
+    </div>
 
-<textarea
-name="description"
-class="form-control"
-rows="4"></textarea>
+</section>
 
-</div>
+            <!-- STEP 2 -->
+
+            <section class="wizard-step">
+
+<h3 class="mb-3">Step 2 of 6</h3>
+
+<h4 class="mb-4">
+Contact Information
+</h4>
 
 <div class="row">
 
-<div class="col-md-6">
+<div class="col-md-6 mb-3">
 
-<label>Phone</label>
+<label class="form-label">
+Phone Number *
+</label>
 
 <input
 type="text"
 name="phone"
-class="form-control">
+class="form-control"
+required>
 
 </div>
 
-<div class="col-md-6">
+<div class="col-md-6 mb-3">
 
-<label>WhatsApp</label>
+<label class="form-label">
+WhatsApp
+</label>
 
 <input
 type="text"
@@ -299,15 +245,11 @@ class="form-control">
 
 </div>
 
-</div>
+<div class="col-md-6 mb-3">
 
-<br>
-
-<div class="row">
-
-<div class="col-md-6">
-
-<label>Email</label>
+<label class="form-label">
+Email
+</label>
 
 <input
 type="email"
@@ -316,9 +258,11 @@ class="form-control">
 
 </div>
 
-<div class="col-md-6">
+<div class="col-md-6 mb-3">
 
-<label>Website</label>
+<label class="form-label">
+Website
+</label>
 
 <input
 type="text"
@@ -327,69 +271,324 @@ class="form-control">
 
 </div>
 
-</div>
+<div class="col-md-6 mb-3">
 
-<br>
-
-<div class="mb-3">
-
-<label>Address</label>
+<label class="form-label">
+Facebook
+</label>
 
 <input
 type="text"
-name="address"
+name="facebook"
 class="form-control">
 
 </div>
 
-<div class="row">
+<div class="col-md-6 mb-3">
 
-<div class="col-md-6">
-
-<label>City</label>
-
-<input
-type="text"
-name="city"
-class="form-control">
-
-</div>
-
-<div class="col-md-6">
-
-<label>Area</label>
+<label class="form-label">
+Instagram
+</label>
 
 <input
 type="text"
-name="area"
+name="instagram"
 class="form-control">
 
 </div>
 
 </div>
 
-<br>
+<div class="d-flex justify-content-between">
 
 <button
-type="submit"
-name="submit"
-class="btn btn-primary">
+type="button"
+class="btn btn-secondary prevBtn">
 
-Add Business
+← Previous
 
 </button>
 
-<a
-href="dashboard.php"
-class="btn btn-secondary">
+<button
+type="button"
+class="btn btn-primary nextBtn">
 
-Back
+Next →
 
-</a>
-
-</form>
+</button>
 
 </div>
 
-</body>
-</html>
+</section>
+
+            <!-- STEP 3 -->
+
+            <section class="wizard-step">
+
+<h3 class="mb-3">
+Step 3 of 6
+</h3>
+
+<h4 class="mb-4">
+Business Details
+</h4>
+
+<div class="mb-4">
+
+<label class="form-label">
+
+Business Description
+
+</label>
+
+<textarea
+name="description"
+rows="6"
+class="form-control"
+required
+placeholder="Tell customers about your business..."></textarea>
+
+</div>
+
+<div class="d-flex justify-content-between mt-4">
+
+<button
+type="button"
+class="btn btn-secondary prevBtn">
+
+← Previous
+
+</button>
+
+<button
+type="button"
+class="btn btn-primary nextBtn">
+
+Next →
+
+</button>
+
+</div>
+
+</section>
+
+            <!-- STEP 4 -->
+
+            <section class="wizard-step">
+
+<h3 class="mb-3">Step 4 of 6</h3>
+
+<h4 class="mb-4">Business Services</h4>
+
+<div id="servicesContainer">
+
+<div class="service-card card mb-3">
+
+<div class="card-body">
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+
+<label class="form-label">
+Service Name
+</label>
+
+<input
+type="text"
+name="services[0][name]"
+class="form-control">
+
+</div>
+
+<div class="col-md-6 mb-3">
+
+<label class="form-label">
+Price
+</label>
+
+<input
+type="number"
+step="0.01"
+name="services[0][price]"
+class="form-control">
+
+</div>
+
+</div>
+
+<div class="mb-3">
+
+<label class="form-label">
+Description
+</label>
+
+<textarea
+name="services[0][description]"
+class="form-control"
+rows="3"></textarea>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<button
+type="button"
+id="addService"
+class="btn btn-outline-success">
+
++ Add Another Service
+
+</button>
+
+<div class="d-flex justify-content-between mt-4">
+
+<button
+type="button"
+class="btn btn-secondary prevBtn">
+
+← Previous
+
+</button>
+
+<button
+type="button"
+class="btn btn-primary nextBtn">
+
+Next →
+
+</button>
+
+</div>
+
+</section>
+
+            <!-- STEP 5 -->
+
+            <section class="wizard-step">
+
+<h3 class="mb-3">Step 5 of 6</h3>
+
+<h4 class="mb-4">Business Hours</h4>
+
+<?php
+
+$days = [
+"Monday",
+"Tuesday",
+"Wednesday",
+"Thursday",
+"Friday",
+"Saturday",
+"Sunday"
+];
+
+foreach($days as $day):
+
+?>
+
+<div class="row align-items-center mb-3">
+
+<div class="col-md-3">
+
+<strong><?= $day ?></strong>
+
+</div>
+
+<div class="col-md-2">
+
+<div class="form-check">
+
+<input
+class="form-check-input dayToggle"
+type="checkbox"
+checked
+name="hours[<?= $day ?>][open]"
+value="1">
+
+<label class="form-check-label">
+
+Open
+
+</label>
+
+</div>
+
+</div>
+
+<div class="col-md-3">
+
+<input
+type="time"
+class="form-control"
+name="hours[<?= $day ?>][opens]"
+value="08:00">
+
+</div>
+
+<div class="col-md-3">
+
+<input
+type="time"
+class="form-control"
+name="hours[<?= $day ?>][closes]"
+value="17:00">
+
+</div>
+
+</div>
+
+<?php endforeach; ?>
+
+<div class="d-flex justify-content-between mt-4">
+
+<button
+type="button"
+class="btn btn-secondary prevBtn">
+
+← Previous
+
+</button>
+
+</button>
+
+<button
+type="submit"
+class="btn btn-success">
+
+✓ Submit Business
+
+</button>
+
+</div>
+
+</section>
+
+        </form>
+
+    </div>
+
+</div>
+
+<link rel="stylesheet" href="<?= url('assets/css/wizard.css'); ?>">
+<script src="<?= url('assets/js/wizard.js'); ?>"></script>
+<script>document
+.getElementById("businessWizard")
+.addEventListener("submit", function () {
+
+    document
+        .querySelectorAll(".wizard-step")
+        .forEach(step => {
+
+            step.style.display = "block";
+
+        });
+
+});</script>
+<?php
+include __DIR__ . '/../includes/footer.php';
+?>

@@ -13,12 +13,14 @@ SELECT
     featured,
     views
 FROM businesses
-WHERE status='approved'
+WHERE status = 'approved'
 ORDER BY created_at DESC
 LIMIT 6
 ";
 
-$result = $conn->query($sql);
+$stmt = $pdo->query($sql);
+
+$businesses = $stmt->fetchAll();
 
 ?>
 
@@ -44,23 +46,19 @@ $result = $conn->query($sql);
 
         <div class="row">
 
-            <?php
+            <?php if (!empty($businesses)): ?>
 
-            if($result && $result->num_rows){
+                <?php foreach ($businesses as $business): ?>
 
-                while($business = $result->fetch_assoc()){
+                    <?php include __DIR__ . '/business-card.php'; ?>
 
-                    include __DIR__ . "/business-card.php";
+                <?php endforeach; ?>
 
-                }
+            <?php else: ?>
 
-            }else{
+                <?php include __DIR__ . '/empty-state.php'; ?>
 
-                include __DIR__ . "/empty-state.php";
-
-            }
-
-            ?>
+            <?php endif; ?>
 
         </div>
 

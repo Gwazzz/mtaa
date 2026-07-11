@@ -1,5 +1,0 @@
-ALTER TABLE businesses
-ADD COLUMN verified TINYINT(1) DEFAULT 0;
-
-ALTER TABLE businesses
-ADD COLUMN featured TINYINT(1) DEFAULT 0;

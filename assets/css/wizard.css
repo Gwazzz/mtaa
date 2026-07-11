@@ -1,0 +1,78 @@
+.wizard-container{
+
+    max-width:900px;
+
+    margin:auto;
+
+    background:#fff;
+
+    border-radius:20px;
+
+    padding:40px;
+
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+
+}
+
+.wizard-step{
+
+    display:none;
+
+}
+
+.wizard-step.active{
+
+    display:block;
+
+}
+
+.progress{
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+}
+
+.progress-bar{
+
+    transition:width .35s ease;
+
+}
+
+.wizard-header{
+
+    text-align:center;
+
+    margin-bottom:40px;
+
+}
+.wizard-step h4{
+
+    font-weight:700;
+
+    margin-bottom:25px;
+
+}
+
+.form-label{
+
+    font-weight:600;
+
+}
+
+.form-control,
+.form-select{
+
+    border-radius:12px;
+
+    padding:12px;
+
+}
+
+.nextBtn,
+.prevBtn{
+
+    min-width:140px;
+
+}

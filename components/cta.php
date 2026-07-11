@@ -15,7 +15,7 @@ Join thousands of businesses reaching new customers through MTAA.
 </p>
 
 <a
-href="<?= BASE_URL ?>/register.php"
+href="<?= BASE_URL ?>/auth/add-business.php"
 class="btn btn-warning btn-lg mt-3">
 
 Register Your Business

@@ -1,0 +1,14 @@
+.category-card{
+    transition:.25s;
+    border:0;
+}
+
+.category-card:hover{
+    transform:translateY(-8px);
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.category-icon{
+    font-size:42px;
+    color:#0d6efd;
+}

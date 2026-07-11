@@ -1,432 +1,180 @@
 <?php
 
-include 'includes/db.php';
+require_once 'includes/bootstrap.php';
 
-// Check if ID exists
-if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
-    die("Invalid business ID.");
+require_once 'app/Services/BusinessService.php';
+
+use App\Services\BusinessService;
+
+$slug = $_GET['slug'] ?? '';
+
+$service = new BusinessService($pdo);
+
+$business = $service->findBySlug($slug);
+
+if (!$business) {
+
+    http_response_code(404);
+
+    include '404.php';
+
+    exit;
 }
 
-$id = (int) $_GET['id'];
+$pageTitle = $business['business_name'];
 
-// Fetch business
-$stmt = $conn->prepare("SELECT * FROM businesses WHERE id = ?");
-$stmt->bind_param("i", $id);
-$stmt->execute();
-
-$result = $stmt->get_result();
-
-if ($result->num_rows == 0) {
-    die("Business not found.");
-}
-
-$business = $result->fetch_assoc();
-
-$conn->close();
-
+include 'includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<div class="container py-5">
 
-<title><?php echo htmlspecialchars($business['business_name']); ?> | Mtaa</title>
+<div class="row">
 
-<style>
+<div class="col-lg-8">
 
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
+<?php if($business['cover_image']): ?>
 
-body{
-    font-family:Arial, sans-serif;
-    background:#f5f5f5;
-}
+<img
+src="<?= BASE_URL ?>/uploads/covers/<?= e($business['cover_image']) ?>"
+class="img-fluid rounded mb-4">
 
-header{
-    background:#ff6600;
-    color:white;
-    padding:20px;
-    text-align:center;
-}
+<?php endif; ?>
 
-.container{
-    max-width:1000px;
-    margin:30px auto;
-    background:white;
-    border-radius:10px;
-    overflow:hidden;
-    box-shadow:0 2px 10px rgba(0,0,0,0.1);
-}
+<h1>
 
-.business-image{
-    width:100%;
-    height:400px;
-    object-fit:cover;
-}
+<?= e($business['business_name']) ?>
 
-.placeholder{
-    height:400px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background:#ddd;
-    font-size:24px;
-}
+</h1>
 
-.content{
-    padding:30px;
-}
+<p class="text-muted">
 
-.business-name{
-    font-size:32px;
-    margin-bottom:10px;
-}
-
-.category{
-    color:#ff6600;
-    font-weight:bold;
-    margin-bottom:20px;
-}
-
-.info{
-    margin-bottom:15px;
-    font-size:18px;
-}
-
-.description{
-    margin-top:20px;
-    line-height:1.8;
-    color:#555;
-}
-
-.buttons{
-    margin-top:30px;
-}
-
-.btn{
-    display:inline-block;
-    padding:12px 20px;
-    margin-right:10px;
-    text-decoration:none;
-    color:white;
-    border-radius:5px;
-}
-
-.call-btn{
-    background:#28a745;
-}
-
-.website-btn{
-    background:#007bff;
-}
-
-.back-btn{
-    background:#6c757d;
-}
-
-</style>
-</head>
-<body>
-
-<header>
-    <h1>Mtaa Business Directory</h1>
-</header>
-$ratingQuery = $conn->prepare(
-"SELECT
-AVG(rating) AS average_rating,
-COUNT(*) AS total_reviews
-FROM reviews
-WHERE business_id=?"
-);
-
-$ratingQuery->bind_param(
-"i",
-$id
-);
-
-$ratingQuery->execute();
-
-$ratingData =
-$ratingQuery
-->get_result()
-->fetch_assoc();
-
-$averageRating =
-round(
-$ratingData['average_rating'],
-1
-);
-
-$totalReviews =
-$ratingData['total_reviews'];
-
-<p>
-
-⭐ Rating:
-
-<?php
-
-if($totalReviews > 0){
-
-echo $averageRating .
-" / 5";
-
-echo " (" .
-$totalReviews .
-" reviews)";
-
-}else{
-
-echo "No ratings yet";
-
-}
-
-?>
+<?= e($business['category_name']) ?>
 
 </p>
 
-<div class="container">
+<p>
 
-<?php if(!empty($business['image']) && file_exists($business['image'])): ?>
+<?= nl2br(e($business['description'])) ?>
 
-    <img
-        src="<?php echo htmlspecialchars($business['image']); ?>"
-        class="business-image"
-        alt="Business Image">
+</p>
+<?php if($business['latitude'] && $business['longitude']): ?>
 
-<?php else: ?>
+<div class="mt-5">
 
-    <div class="placeholder">
-        No Image Available
-    </div>
+<h3>Location</h3>
+
+<iframe
+width="100%"
+height="450"
+style="border:0"
+loading="lazy"
+allowfullscreen
+src="https://maps.google.com/maps?q=<?= $business['latitude'] ?>,<?= $business['longitude'] ?>&z=15&output=embed">
+
+</iframe>
+
+</div>
+
+<?php endif; ?>
+<a
+href="https://www.google.com/maps/dir/?api=1&destination=<?= $business['latitude'] ?>,<?= $business['longitude'] ?>"
+target="_blank"
+class="btn btn-success mt-3">
+
+🧭 Get Directions
+
+</a>
+</div>
+
+<div class="col-lg-4">
+
+<div class="card shadow">
+
+<div class="card-body">
+
+<?php if($business['logo']): ?>
+
+<img
+src="<?= BASE_URL ?>/uploads/logos/<?= e($business['logo']) ?>"
+class="img-fluid rounded mb-3">
 
 <?php endif; ?>
 
-<div class="content">
+<h5>Contact</h5>
 
-    <h2 class="business-name">
-        <?php echo htmlspecialchars($business['business_name']); ?>
-    </h2>
+<p>
 
-    <div class="category">
-        <?php echo htmlspecialchars($business['category']); ?>
-    </div>
+📞 <?= e($business['phone']) ?>
 
-    <div class="info">
-        📍 <strong>Location:</strong>
-        <?php echo htmlspecialchars($business['location']); ?>
-    </div>
+</p>
 
-    <div class="info">
-        📞 <strong>Phone:</strong>
-        <?php echo htmlspecialchars($business['phone']); ?>
-    </div>
+<?php if($business['whatsapp']): ?>
 
-    <?php if(!empty($business['email'])): ?>
-    <div class="info">
-        ✉️ <strong>Email:</strong>
-        <?php echo htmlspecialchars($business['email']); ?>
-    </div>
-    <?php endif; ?>
+<p>
 
-    <?php if(!empty($business['website'])): ?>
-    <div class="info">
-        🌐 <strong>Website:</strong>
-        <?php echo htmlspecialchars($business['website']); ?>
-    </div>
-    <?php endif; ?>
+WhatsApp
 
-    <div class="description">
-        <h3>About This Business</h3>
-        <br>
-        <?php echo nl2br(htmlspecialchars($business['description'])); ?>
-    </div>
-
-    <div class="buttons">
-
-        <a
-        href="tel:<?php echo htmlspecialchars($business['phone']); ?>"
-        class="btn call-btn">
-        Call Business
-        </a>
-
-        <?php if(!empty($business['website'])): ?>
-
-        <a
-        href="<?php echo htmlspecialchars($business['website']); ?>"
-        target="_blank"
-        class="btn website-btn">
-        Visit Website
-        </a>
-
-        <?php endif; ?>
-
-        <a
-        href="businesses.php"
-        class="btn back-btn">
-        Back to Listings
-        </a>
-
-<?php
-$whatsapp = preg_replace('/[^0-9]/', '', $business['phone']);
-?>
+<br>
 
 <a
-href="https://wa.me/<?php echo $whatsapp; ?>"
 target="_blank"
-class="btn"
-style="background:#25D366;">
-WhatsApp
+href="https://wa.me/<?= preg_replace('/\D/','',$business['whatsapp']) ?>">
+
+<?= e($business['whatsapp']) ?>
+
 </a>
 
-<hr>
-
-<h3>Customer Reviews</h3>
-
-<br>
-<?php
-
-$reviewStmt = $conn->prepare(
-"SELECT *
-FROM reviews
-WHERE business_id = ?
-ORDER BY created_at DESC"
-);
-
-$reviewStmt->bind_param(
-"i",
-$business['id']
-);
-
-$reviewStmt->execute();
-
-$reviews =
-$reviewStmt->get_result();
-
-?>
-
-<h3>Customer Reviews</h3>
-
-<br>
-
-<?php if($reviews->num_rows > 0): ?>
-
-<?php while($review =
-$reviews->fetch_assoc()): ?>
-
-<div style="
-background:#f9f9f9;
-padding:15px;
-margin-bottom:10px;
-border-radius:5px;">
-
-<strong>
-<?php
-echo htmlspecialchars(
-$review['reviewer_name']
-);
-?>
-</strong>
-
-<br>
-
-<?php
-
-for(
-$i=1;
-$i<=$review['rating'];
-$i++
-){
-echo "⭐";
-}
-
-?>
-
-<br><br>
-
-<?php
-echo nl2br(
-htmlspecialchars(
-$review['review_text']
-)
-);
-?>
-
-</div>
-
-<?php endwhile; ?>
-
-<?php else: ?>
-
-<p>No reviews yet.</p>
+</p>
 
 <?php endif; ?>
-<form action="save-review.php" method="POST">
 
-<input
-type="hidden"
-name="business_id"
-value="<?php echo $business['id']; ?>">
+<?php if($business['email']): ?>
 
-<p>Your Name</p>
+<p>
 
-<input
-type="text"
-name="reviewer_name"
-required
-style="width:100%;padding:10px;">
+<?= e($business['email']) ?>
 
-<br><br>
+</p>
 
-<p>Rating</p>
+<?php endif; ?>
 
-<select
-name="rating"
-required
-style="width:100%;padding:10px;">
+<?php if($business['website']): ?>
 
-<option value="">Choose Rating</option>
-<option value="5">⭐⭐⭐⭐⭐</option>
-<option value="4">⭐⭐⭐⭐</option>
-<option value="3">⭐⭐⭐</option>
-<option value="2">⭐⭐</option>
-<option value="1">⭐</option>
+<p>
 
-</select>
+<a
+target="_blank"
+href="<?= e($business['website']) ?>">
 
-<br><br>
+Visit Website
 
-<p>Review</p>
+</a>
 
-<textarea
-name="review_text"
-required
-style="width:100%;height:120px;padding:10px;">
-</textarea>
+</p>
 
-<br><br>
+<?php endif; ?>
 
-<button
-type="submit"
-style="
-padding:12px 20px;
-background:#ff6600;
-color:white;
-border:none;">
-Submit Review
-</button>
+<p>
 
-</form>
-    </div>
+<?= e($business['address']) ?>
+
+</p>
+
+<p>
+
+<?= e($business['city']) ?>,
+<?= e($business['county']) ?>
+<php $service->incrementViews($business['id']);?>
+</p>
 
 </div>
 
 </div>
 
-</body>
-</html>
+</div>
+
+</div>
+
+</div>
+
+<?php include 'includes/footer.php'; ?>
