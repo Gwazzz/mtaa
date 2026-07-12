@@ -1,0 +1,18 @@
+# Temporary upload folders
+.tmp.driveupload/
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+
+# Environment
+.env
+
+# Vendor (if installed by Composer)
+vendor/
+
+# Node modules (if used later)
+node_modules/

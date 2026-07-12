@@ -56,26 +56,7 @@ class AdminService
     |--------------------------------------------------------------------------
     */
 
-    public function getPendingBusinesses(): array
-    {
-        $sql = "
-            SELECT
-                b.*,
-                u.fullname AS owner_name,
-                c.name AS category_name
-            FROM businesses b
-            INNER JOIN users u
-                ON b.owner_id = u.id
-            INNER JOIN categories c
-                ON b.category_id = c.id
-            WHERE b.status='pending'
-            ORDER BY b.created_at DESC
-        ";
-
-        $stmt = $this->pdo->query($sql);
-
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+    
 
     /*
     |--------------------------------------------------------------------------
@@ -181,7 +162,52 @@ class AdminService
     | Verify
     |--------------------------------------------------------------------------
     */
+public function getBusinessesByStatus(string $status): array
+{
+    $allowed = [
+        'pending',
+        'approved',
+        'rejected',
+        'suspended'
+    ];
 
+    if (!in_array($status, $allowed, true)) {
+        return [];
+    }
+
+    $sql = "
+        SELECT
+            b.id,
+            b.business_name,
+            b.logo,
+            b.city,
+            b.county,
+            b.created_at,
+            b.status,
+            b.featured,
+            b.verified,
+            u.fullname AS owner_name,
+            c.name AS category_name
+        FROM businesses b
+        INNER JOIN users u
+            ON b.owner_id = u.id
+        INNER JOIN categories c
+            ON b.category_id = c.id
+        WHERE b.status = ?
+        ORDER BY b.created_at DESC
+    ";
+
+    $stmt = $this->pdo->prepare($sql);
+    $stmt->execute([$status]);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+public function getPendingCount(): int
+{
+    return (int)$this->pdo
+        ->query("SELECT COUNT(*) FROM businesses WHERE status='pending'")
+        ->fetchColumn();
+}
     public function verifyBusiness(int $id): bool
     {
         $stmt = $this->pdo->prepare("
