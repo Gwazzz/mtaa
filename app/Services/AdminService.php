@@ -24,9 +24,9 @@ class AdminService
 |--------------------------------------------------------------------------
 */
 
-public function getUsers(): array
+public function getUsers(int $limit = 20, int $offset = 0): array
 {
-    $sql = "
+    $stmt = $this->pdo->prepare("
         SELECT
             u.*,
             COUNT(b.id) AS businesses
@@ -35,11 +35,21 @@ public function getUsers(): array
             ON b.owner_id = u.id
         GROUP BY u.id
         ORDER BY u.created_at DESC
-    ";
+        LIMIT :limit OFFSET :offset
+    ");
 
-    return $this->pdo
-        ->query($sql)
-        ->fetchAll(PDO::FETCH_ASSOC);
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+public function getUserCount(): int
+{
+    return (int)$this->pdo
+        ->query("SELECT COUNT(*) FROM users")
+        ->fetchColumn();
 }
 
 public function getUser(int $id): ?array
