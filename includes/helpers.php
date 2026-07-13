@@ -101,17 +101,50 @@ function setFlash($type, $message)
 /**
  * Display flash message
  */
-function displayFlash()
+/**
+ * Store flash message
+ */
+
+
+/**
+ * Retrieve flash message once
+ */
+function getFlash()
 {
     if (!isset($_SESSION['flash'])) {
-        return;
+        return null;
     }
 
     $flash = $_SESSION['flash'];
 
-    echo '<div class="alert alert-' . e($flash['type']) . '">';
-    echo e($flash['message']);
-    echo '</div>';
-
     unset($_SESSION['flash']);
+
+    return $flash;
+}
+/**
+ * Bootstrap status badge
+ */
+function statusBadge(string $status): string
+{
+    $status = strtolower($status);
+
+    $class = match ($status) {
+
+        'active',
+        'approved'  => 'success',
+
+        'pending'   => 'warning',
+
+        'inactive',
+        'rejected',
+        'suspended' => 'danger',
+
+        default     => 'secondary'
+    };
+
+    return sprintf(
+        '<span class="badge bg-%s">%s</span>',
+        $class,
+        ucfirst($status)
+    );
 }

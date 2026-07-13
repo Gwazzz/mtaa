@@ -18,7 +18,119 @@ class AdminService
     | Dashboard Statistics
     |--------------------------------------------------------------------------
     */
+/*
+|--------------------------------------------------------------------------
+| Users
+|--------------------------------------------------------------------------
+*/
 
+public function getUsers(): array
+{
+    $sql = "
+        SELECT
+            u.*,
+            COUNT(b.id) AS businesses
+        FROM users u
+        LEFT JOIN businesses b
+            ON b.owner_id = u.id
+        GROUP BY u.id
+        ORDER BY u.created_at DESC
+    ";
+
+    return $this->pdo
+        ->query($sql)
+        ->fetchAll(PDO::FETCH_ASSOC);
+}
+
+public function getUser(int $id): ?array
+{
+    $stmt = $this->pdo->prepare("
+        SELECT *
+        FROM users
+        WHERE id = ?
+    ");
+
+    $stmt->execute([$id]);
+
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $user ?: null;
+}
+
+public function updateUserRole(int $id, string $role): bool
+{
+    $stmt = $this->pdo->prepare("
+        UPDATE users
+        SET role = ?
+        WHERE id = ?
+    ");
+
+    return $stmt->execute([$role, $id]);
+}
+
+public function suspendUser(int $id): bool
+{
+    $stmt = $this->pdo->prepare("
+        UPDATE users
+        SET status = 'inactive'
+        WHERE id = ?
+    ");
+
+    return $stmt->execute([$id]);
+}
+
+public function activateUser(int $id): bool
+{
+    $stmt = $this->pdo->prepare("
+        UPDATE users
+        SET status = 'active'
+        WHERE id = ?
+    ");
+
+    return $stmt->execute([$id]);
+}
+public function updateUser(array $data): bool
+{
+    $stmt = $this->pdo->prepare("
+        UPDATE users
+        SET
+            fullname = ?,
+            phone = ?,
+            role = ?,
+            status = ?
+        WHERE id = ?
+    ");
+
+    return $stmt->execute([
+        $data['fullname'],
+        $data['phone'],
+        $data['role'],
+        $data['status'],
+        $data['id']
+    ]);
+}
+public function deleteUser(int $id): bool
+{
+    $stmt = $this->pdo->prepare("
+        SELECT COUNT(*)
+        FROM businesses
+        WHERE owner_id = ?
+    ");
+
+    $stmt->execute([$id]);
+
+    if ((int)$stmt->fetchColumn() > 0) {
+        return false;
+    }
+
+    $stmt = $this->pdo->prepare("
+        DELETE
+        FROM users
+        WHERE id = ?
+    ");
+
+    return $stmt->execute([$id]);
+}
     public function getDashboardStats(): array
     {
         return [
@@ -56,7 +168,38 @@ class AdminService
     |--------------------------------------------------------------------------
     */
 
-    
+    public function getBusinessesByStatus(string $status): array
+{
+    $allowed = [
+        'pending',
+        'approved',
+        'rejected',
+        'suspended'
+    ];
+
+    if (!in_array($status, $allowed, true)) {
+        return [];
+    }
+
+    $sql = "
+        SELECT
+            b.*,
+            u.fullname AS owner_name,
+            c.name AS category_name
+        FROM businesses b
+        INNER JOIN users u
+            ON b.owner_id = u.id
+        INNER JOIN categories c
+            ON b.category_id = c.id
+        WHERE b.status = ?
+        ORDER BY b.created_at DESC
+    ";
+
+    $stmt = $this->pdo->prepare($sql);
+    $stmt->execute([$status]);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -162,46 +305,7 @@ class AdminService
     | Verify
     |--------------------------------------------------------------------------
     */
-public function getBusinessesByStatus(string $status): array
-{
-    $allowed = [
-        'pending',
-        'approved',
-        'rejected',
-        'suspended'
-    ];
 
-    if (!in_array($status, $allowed, true)) {
-        return [];
-    }
-
-    $sql = "
-        SELECT
-            b.id,
-            b.business_name,
-            b.logo,
-            b.city,
-            b.county,
-            b.created_at,
-            b.status,
-            b.featured,
-            b.verified,
-            u.fullname AS owner_name,
-            c.name AS category_name
-        FROM businesses b
-        INNER JOIN users u
-            ON b.owner_id = u.id
-        INNER JOIN categories c
-            ON b.category_id = c.id
-        WHERE b.status = ?
-        ORDER BY b.created_at DESC
-    ";
-
-    $stmt = $this->pdo->prepare($sql);
-    $stmt->execute([$status]);
-
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
 public function getPendingCount(): int
 {
     return (int)$this->pdo

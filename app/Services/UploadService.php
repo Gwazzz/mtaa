@@ -153,7 +153,7 @@ class UploadService
     /**
      * Category icon upload.
      */
-    public function uploadCategoryIcon(array $file): string
+    public function uploadCategoryImage(array $file): string
     {
         return $this->uploadImage($file, 'categories');
     }
