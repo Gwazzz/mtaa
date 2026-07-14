@@ -74,6 +74,116 @@ class BusinessService
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
+public function getPaginated(
+    int $page = 1,
+    int $perPage = 20,
+    string $search = '',
+    int $category = 0,
+    string $county = '',
+    string $status = ''
+): array
+{
+    $offset = ($page - 1) * $perPage;
+
+    $sql = "
+        SELECT
+            b.*,
+            c.name AS category_name,
+            u.fullname AS owner_name
+        FROM businesses b
+
+        LEFT JOIN categories c
+            ON c.id = b.category_id
+
+        LEFT JOIN users u
+            ON u.id = b.owner_id
+
+        WHERE 1=1
+    ";
+
+    $params = [];
+
+    if ($search !== '') {
+        $sql .= " AND (
+            b.business_name LIKE ?
+            OR u.fullname LIKE ?
+            OR b.city LIKE ?
+        )";
+
+        $like = "%{$search}%";
+
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+    }
+
+    if ($category > 0) {
+        $sql .= " AND b.category_id=?";
+        $params[] = $category;
+    }
+
+    if ($county !== '') {
+        $sql .= " AND b.county=?";
+        $params[] = $county;
+    }
+
+    if ($status !== '') {
+        $sql .= " AND b.status=?";
+        $params[] = $status;
+    }
+
+    $sql .= "
+        ORDER BY b.created_at DESC
+        LIMIT {$offset}, {$perPage}
+    ";
+
+    $stmt = $this->pdo->prepare($sql);
+
+    $stmt->execute($params);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+public function countBusinesses(
+    string $search = '',
+    int $category = 0,
+    string $county = '',
+    string $status = ''
+): int
+{
+    $sql = "
+        SELECT COUNT(*)
+        FROM businesses
+        WHERE 1=1
+    ";
+
+    $params = [];
+
+    if ($search !== '') {
+        $sql .= " AND business_name LIKE ?";
+        $params[] = "%{$search}%";
+    }
+
+    if ($category > 0) {
+        $sql .= " AND category_id=?";
+        $params[] = $category;
+    }
+
+    if ($county !== '') {
+        $sql .= " AND county=?";
+        $params[] = $county;
+    }
+
+    if ($status !== '') {
+        $sql .= " AND status=?";
+        $params[] = $status;
+    }
+
+    $stmt = $this->pdo->prepare($sql);
+
+    $stmt->execute($params);
+
+    return (int)$stmt->fetchColumn();
+}
 	 public function incrementViews(int $id): void
 {
     $stmt = $this->pdo->prepare("
