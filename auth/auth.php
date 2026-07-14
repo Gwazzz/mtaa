@@ -75,3 +75,44 @@ function requireRole(string $role): void
         exit('Access denied.');
     }
 }
+/**
+
+/**
+ * Require Administrator access
+ */
+function requireAdmin(): void
+{
+    requireRole('admin');
+}
+
+/**
+ * Check if current user is an administrator
+ */
+function isAdmin(): bool
+{
+    return currentUserRole() === 'admin';
+}
+
+/**
+ * Check if current user is a business owner
+ */
+function isOwner(): bool
+{
+    return currentUserRole() === 'owner';
+}
+
+/**
+ * Current user's full name
+ */
+function currentUserName(): ?string
+{
+    return $_SESSION['fullname'] ?? null;
+}
+
+/**
+ * Current user's email
+ */
+function currentUserEmail(): ?string
+{
+    return $_SESSION['email'] ?? null;
+}
