@@ -24,7 +24,10 @@ class AdminService
 |--------------------------------------------------------------------------
 */
 
-public function getUsers(int $limit = 20, int $offset = 0): array
+public function getUsers(
+    int $limit = 20,
+    int $offset = 0
+): array
 {
     $stmt = $this->pdo->prepare("
         SELECT
@@ -38,8 +41,17 @@ public function getUsers(int $limit = 20, int $offset = 0): array
         LIMIT :limit OFFSET :offset
     ");
 
-    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
-    $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+    $stmt->bindValue(
+        ':limit',
+        $limit,
+        PDO::PARAM_INT
+    );
+
+    $stmt->bindValue(
+        ':offset',
+        $offset,
+        PDO::PARAM_INT
+    );
 
     $stmt->execute();
 
@@ -50,6 +62,36 @@ public function getUserCount(): int
     return (int)$this->pdo
         ->query("SELECT COUNT(*) FROM users")
         ->fetchColumn();
+}
+public function getUserStats(): array
+{
+    return [
+
+        'total' => (int)$this->pdo
+            ->query("SELECT COUNT(*) FROM users")
+            ->fetchColumn(),
+
+        'admins' => (int)$this->pdo
+            ->query("SELECT COUNT(*) FROM users WHERE role='admin'")
+            ->fetchColumn(),
+
+        'owners' => (int)$this->pdo
+            ->query("SELECT COUNT(*) FROM users WHERE role='owner'")
+            ->fetchColumn(),
+
+        'users' => (int)$this->pdo
+            ->query("SELECT COUNT(*) FROM users WHERE role='user'")
+            ->fetchColumn(),
+
+        'active' => (int)$this->pdo
+            ->query("SELECT COUNT(*) FROM users WHERE status='active'")
+            ->fetchColumn(),
+
+        'inactive' => (int)$this->pdo
+            ->query("SELECT COUNT(*) FROM users WHERE status='inactive'")
+            ->fetchColumn(),
+
+    ];
 }
 
 public function getUser(int $id): ?array
@@ -140,6 +182,55 @@ public function deleteUser(int $id): bool
     ");
 
     return $stmt->execute([$id]);
+}
+public function getDashboardData(): array
+{
+    return [
+
+        'stats' => $this->getDashboardStats(),
+
+        'recentBusinesses' => $this->getRecentBusinesses(),
+
+        'recentUsers' => $this->getRecentUsers()
+
+    ];
+}
+public function getRecentBusinesses(int $limit = 5): array
+{
+    $stmt = $this->pdo->prepare("
+        SELECT
+            b.*,
+            c.name AS category_name,
+            u.fullname
+        FROM businesses b
+        LEFT JOIN categories c
+            ON c.id = b.category_id
+        LEFT JOIN users u
+            ON u.id = b.owner_id
+        ORDER BY b.created_at DESC
+        LIMIT ?
+    ");
+
+    $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+public function getRecentUsers(int $limit = 5): array
+{
+    $stmt = $this->pdo->prepare("
+        SELECT *
+        FROM users
+        ORDER BY created_at DESC
+        LIMIT ?
+    ");
+
+    $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
     public function getDashboardStats(): array
     {
