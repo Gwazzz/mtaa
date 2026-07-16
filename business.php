@@ -30,46 +30,7 @@ include 'includes/header.php';
     <div class="row">
 
         <!-- LEFT COLUMN -->
-        <div class="col-lg-8">
-
-            <?php if (!empty($business['cover_image'])): ?>
-
-                <img
-                    src="<?= BASE_URL ?>/uploads/covers/<?= e($business['cover_image']) ?>"
-                    class="img-fluid rounded shadow mb-4"
-                    alt="<?= e($business['business_name']) ?>">
-
-            <?php endif; ?>
-
-            <h1 class="fw-bold mb-2">
-                <?= e($business['business_name']) ?>
-            </h1>
-
-            <?php if (!empty($business['category_name'])): ?>
-
-                <p class="text-muted fs-5">
-                    <?= e($business['category_name']) ?>
-                </p>
-
-            <?php endif; ?>
-
-            <div class="mb-3">
-
-                <span class="badge bg-warning text-dark">
-
-                    ⭐ <?= number_format((float)($business['rating'] ?? 0), 1) ?>
-
-                </span>
-
-                <?php if (!empty($business['verified'])): ?>
-
-                    <span class="badge bg-success">
-                        ✓ Verified
-                    </span>
-
-                <?php endif; ?>
-
-            </div>
+        <?php include 'components/business/hero.php'; ?>
 
             <hr>
 
