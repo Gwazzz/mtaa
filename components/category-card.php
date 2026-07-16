@@ -15,6 +15,7 @@
                 </div>
 
                 <h5>
+				
 
                     <?= e($category['name']) ?>
 

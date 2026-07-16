@@ -19,5 +19,7 @@ require_once __DIR__ . '/../app/Services/GalleryService.php';
 require_once __DIR__ . '/../app/Services/StatisticsService.php';
 require_once __DIR__ . '/../app/Services/LocationService.php';
 require_once __DIR__ . '/../app/Core/BaseService.php';
+require_once __DIR__ . '/../app/Services/SlugService.php';
+require_once __DIR__ . '/../app/Services/UserService.php';
 
 require_once __DIR__ . '/../auth/auth.php';

@@ -121,6 +121,25 @@ function getFlash()
 
     return $flash;
 }
+function dashboardUrl(): string
+{
+    if (empty($_SESSION['user'])) {
+        return url('login.php');
+    }
+
+    $role = $_SESSION['user']['role'] ?? 'user';
+
+    switch ($role) {
+        case 'admin':
+            return url('admin/index.php');
+
+        case 'owner':
+            return url('dashboard.php');
+
+        default:
+            return url('dashboard.php');
+    }
+}
 /**
  * Bootstrap status badge
  */
@@ -147,4 +166,27 @@ function statusBadge(string $status): string
         $class,
         ucfirst($status)
     );
+}
+/*
+|--------------------------------------------------------------------------
+| Role Badge
+|--------------------------------------------------------------------------
+*/
+
+function roleBadge(string $role): string
+{
+    switch ($role) {
+
+        case 'admin':
+            return '<span class="badge bg-danger">Admin</span>';
+
+        case 'owner':
+            return '<span class="badge bg-primary">Owner</span>';
+
+        case 'user':
+            return '<span class="badge bg-secondary">User</span>';
+
+        default:
+            return '<span class="badge bg-dark">Unknown</span>';
+    }
 }

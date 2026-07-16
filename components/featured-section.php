@@ -2,19 +2,17 @@
 
 $sql = "
 SELECT
-    id,
-    business_name,
-    slug,
-    logo,
-    city,
-    rating,
-    verified,
-    featured,
-    views
-FROM businesses
-WHERE status = 'approved'
-AND featured = 1
-ORDER BY rating DESC, views DESC
+    b.*,
+    c.name AS category_name
+FROM businesses b
+LEFT JOIN categories c
+    ON c.id = b.category_id
+WHERE
+    b.status = 'approved'
+    AND b.featured = 1
+ORDER BY
+    b.rating DESC,
+    b.views DESC
 LIMIT 6
 ";
 

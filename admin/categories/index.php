@@ -119,7 +119,7 @@ include '../partials/sidebar.php';
 
                             <td>
 
-                                <?= (int)$category['businesses'] ?>
+                                <?= (int)$category['business_count'] ?>
 
                             </td>
 

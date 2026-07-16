@@ -1,239 +1,166 @@
 <?php
 
-require_once __DIR__ . '/../../includes/bootstrap.php';
+require_once '../../includes/bootstrap.php';
 
-requireRole('admin');
+use App\Services\UserService;
 
-use App\Services\AdminService;
+if (!isAdmin()) {
+    redirect(url('auth/login.php'));
+}
 
-$pageTitle = "User Management";
+$userService = new UserService($pdo);
 
-$adminService = new AdminService($pdo);
+$page = max(1, (int)($_GET['page'] ?? 1));
+$search = trim($_GET['search'] ?? '');
 
-$users = $adminService->getUsers();
+$perPage = 20;
+
+$users = $userService->getPaginated($page, $perPage, $search);
+
+$total = $userService->count($search);
+
+$stats = $userService->stats();
+
+$totalPages = max(1, ceil($total / $perPage));
+
+$pageTitle = 'Users';
 
 include '../partials/header.php';
-include '../partials/sidebar.php';
-
 ?>
 
-<div class="container-fluid p-4">
+<div class="container-fluid">
+
+    <h1 class="mb-4">Users</h1>
 
     <?php include '../partials/flash.php'; ?>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="row mb-4">
 
-        <div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h3><?= $stats['total']; ?></h3>
+                    <small>Total Users</small>
+                </div>
+            </div>
+        </div>
 
-            <h2>User Management</h2>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h3><?= $stats['owners']; ?></h3>
+                    <small>Business Owners</small>
+                </div>
+            </div>
+        </div>
 
-            <p class="text-muted mb-0">
-                Manage all registered users.
-            </p>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h3><?= $stats['admins']; ?></h3>
+                    <small>Administrators</small>
+                </div>
+            </div>
+        </div>
 
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h3><?= $stats['inactive']; ?></h3>
+                    <small>Inactive</small>
+                </div>
+            </div>
         </div>
 
     </div>
 
-    <div class="card shadow-sm">
+    <form method="get" class="row mb-4">
 
-        <div class="card-body">
-
+        <div class="col-md-4">
             <input
-                id="searchBox"
-                class="form-control mb-3"
-                placeholder="Search users...">
+                type="text"
+                name="search"
+                class="form-control"
+                placeholder="Search users..."
+                value="<?= e($search); ?>">
+        </div>
 
-            <div class="table-responsive">
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">
+                Search
+            </button>
+        </div>
 
-                <table class="table table-hover align-middle">
+    </form>
 
-                    <thead>
+    <div class="card">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
 
                     <tr>
-
-                        <th width="70">Avatar</th>
 
                         <th>Name</th>
-
                         <th>Email</th>
-
+                        <th>Phone</th>
                         <th>Role</th>
-
                         <th>Status</th>
-
-                        <th>Businesses</th>
-
-                        <th>Last Login</th>
-
-                        <th width="220">Actions</th>
+                        <th>Joined</th>
+                        <th></th>
 
                     </tr>
 
-                    </thead>
+                </thead>
 
-                    <tbody id="userTable">
+                <tbody>
 
-                    <?php foreach($users as $user): ?>
+                <?php foreach ($users as $user): ?>
 
                     <tr>
 
-                        <td>
+                        <td><?= e($user['fullname']); ?></td>
 
-                            <?php if(!empty($user['avatar'])): ?>
+                        <td><?= e($user['email']); ?></td>
 
-                                <img
-                                    src="<?= BASE_URL ?>/uploads/avatars/<?= e($user['avatar']) ?>"
-                                    class="rounded-circle"
-                                    width="45"
-                                    height="45">
+                        <td><?= e($user['phone']); ?></td>
 
-                            <?php else: ?>
+                        <td><?= roleBadge($user['role']); ?></td>
 
-                                <i class="bi bi-person-circle fs-2"></i>
+                        <td><?= statusBadge($user['status']); ?></td>
 
-                            <?php endif; ?>
-
-                        </td>
-
-                        <td>
-
-                            <strong>
-
-                                <?= e($user['fullname']) ?>
-
-                            </strong>
-
-                            <br>
-
-                            <small>
-
-                                <?= e($user['phone']) ?>
-
-                            </small>
-
-                        </td>
-
-                        <td>
-
-                            <?= e($user['email']) ?>
-
-                        </td>
-
-                        <td>
-
-                            <span class="badge bg-primary">
-
-                                <?= ucfirst($user['role']) ?>
-
-                            </span>
-
-                        </td>
-
-                        <td>
-
-                            <?= statusBadge($user['status']) ?>
-
-                        </td>
-
-                        <td>
-
-                            <?= (int)$user['businesses'] ?>
-
-                        </td>
-
-                        <td>
-
-                            <?= $user['last_login'] ?: 'Never' ?>
-
-                        </td>
+                        <td><?= date('d M Y', strtotime($user['created_at'])); ?></td>
 
                         <td>
 
                             <a
-                                href="view.php?id=<?= $user['id'] ?>"
-                                class="btn btn-info btn-sm">
-
-                                <i class="bi bi-eye"></i>
-
+                                href="view.php?id=<?= $user['id']; ?>"
+                                class="btn btn-sm btn-primary">
+                                View
                             </a>
 
                             <a
-                                href="edit.php?id=<?= $user['id'] ?>"
-                                class="btn btn-warning btn-sm">
-
-                                <i class="bi bi-pencil"></i>
-
+                                href="edit.php?id=<?= $user['id']; ?>"
+                                class="btn btn-sm btn-warning">
+                                Edit
                             </a>
 
-                            <?php if($user['status']=='active'): ?>
-
-                                <a
-                                    href="suspend.php?id=<?= $user['id'] ?>"
-                                    class="btn btn-danger btn-sm">
-
-                                    <i class="bi bi-slash-circle"></i>
-
-                                </a>
-
-                            <?php else: ?>
-
-                                <a
-                                    href="activate.php?id=<?= $user['id'] ?>"
-                                    class="btn btn-success btn-sm">
-
-                                    <i class="bi bi-check-circle"></i>
-
-                                </a>
-
-                            <?php endif; ?>
-<a
-    href="delete.php?id=<?= $user['id'] ?>"
-    class="btn btn-outline-danger btn-sm"
-    onclick="return confirm('Delete this user?');">
-
-    <i class="bi bi-trash"></i>
-
-</a>
                         </td>
 
                     </tr>
 
-                    <?php endforeach; ?>
+                <?php endforeach; ?>
 
-                    </tbody>
+                </tbody>
 
-                </table>
-
-            </div>
+            </table>
 
         </div>
 
     </div>
 
 </div>
-
-<script>
-
-document
-.getElementById('searchBox')
-.addEventListener('keyup', function(){
-
-    let value = this.value.toLowerCase();
-
-    document
-    .querySelectorAll('#userTable tr')
-    .forEach(function(row){
-
-        row.style.display =
-            row.innerText.toLowerCase().includes(value)
-            ? ''
-            : 'none';
-
-    });
-
-});
-
-</script>
 
 <?php include '../partials/footer.php'; ?>

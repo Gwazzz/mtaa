@@ -1,47 +1,43 @@
 <div class="col-lg-4 mb-4">
 
-<div class="card h-100 shadow-sm">
+    <div class="card h-100 shadow-sm">
 
-<?php if($business['cover_image']): ?>
+        <?php if (!empty($business['cover_image'])): ?>
 
-<img
-src="<?= BASE_URL ?>/uploads/covers/<?= e($business['cover_image']) ?>"
-class="card-img-top"
-style="height:200px;object-fit:cover;">
+            <img
+                src="<?= BASE_URL ?>/uploads/covers/<?= e($business['cover_image']) ?>"
+                class="card-img-top"
+                style="height:200px;object-fit:cover;">
 
-<?php endif; ?>
+        <?php endif; ?>
 
-<div class="card-body">
+        <div class="card-body">
 
-<h5>
+            <h5><?= e($business['business_name']) ?></h5>
 
-<?= e($business['business_name']) ?>
+            <p class="text-muted">
+                <?php
+                $location = array_filter([
+                    $business['city'] ?? '',
+                    $business['county'] ?? ''
+                ]);
 
-</h5>
+                echo e(implode(', ', $location));
+                ?>
+            </p>
 
-<p class="text-muted">
+            <p>
+                ⭐ <?= number_format((float)($business['rating'] ?? 0), 1) ?>
+            </p>
 
-<?= e($business['city']) ?>,
-<?= e($business['county']) ?>
+            <a
+                href="<?= BASE_URL ?>/<?= e($business['slug']) ?>"
+                class="btn btn-primary">
+                View Business
+            </a>
 
-</p>
+        </div>
 
-<p>
-
-⭐ <?= number_format($business['rating'],1) ?>
-
-</p>
-
-<a
-href="<?= BASE_URL ?>/business/<?= e($business['slug']) ?>"
-class="btn btn-primary">
-
-View Business
-
-</a>
-
-</div>
-
-</div>
+    </div>
 
 </div>

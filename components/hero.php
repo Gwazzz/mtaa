@@ -27,7 +27,7 @@
             <div class="col-lg-5 text-center">
 
                 <img
-                    src="<?= BASE_URL ?>/assets/images/branding/hero-illustration.png"
+                    src="<?= BASE_URL ?>/assets/images/branding/hero-illustration.jpeg"
                     class="img-fluid"
                     alt="Find Businesses">
 

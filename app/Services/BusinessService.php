@@ -21,13 +21,17 @@ class BusinessService
 {
     $stmt = $this->pdo->query("
         SELECT
-            county,
-            city,
-            COUNT(*) AS total
-        FROM businesses
-        WHERE status='approved'
-        GROUP BY county, city
-        ORDER BY county, city
+    county,
+    city,
+    COUNT(*) AS total
+FROM businesses
+WHERE status = 'approved'
+    AND county IS NOT NULL
+    AND county <> ''
+    AND city IS NOT NULL
+    AND city <> ''
+GROUP BY county, city
+ORDER BY county ASC, city ASC
     ");
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -133,15 +137,22 @@ public function getPaginated(
     }
 
     $sql .= "
-        ORDER BY b.created_at DESC
-        LIMIT {$offset}, {$perPage}
-    ";
+    ORDER BY b.created_at DESC
+    LIMIT :offset, :perPage
+";
 
-    $stmt = $this->pdo->prepare($sql);
+$stmt = $this->pdo->prepare($sql);
 
-    $stmt->execute($params);
+foreach ($params as $index => $value) {
+    $stmt->bindValue($index + 1, $value);
+}
 
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$stmt->bindValue(':perPage', $perPage, PDO::PARAM_INT);
+
+$stmt->execute();
+
+return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 public function countBusinesses(
     string $search = '',
@@ -194,12 +205,22 @@ public function countBusinesses(
 
     $stmt->execute([$id]);
 }
-	 public function findBySlug(string $slug): ?array
+	public function findBySlug(string $slug): ?array
 {
     $stmt = $this->pdo->prepare("
-        SELECT *
-        FROM businesses
-        WHERE slug = ?
+        SELECT
+            b.*,
+            c.name AS category_name,
+            u.fullname AS owner_name
+        FROM businesses b
+
+        LEFT JOIN categories c
+            ON c.id = b.category_id
+
+        LEFT JOIN users u
+            ON u.id = b.owner_id
+
+        WHERE b.slug = ?
         LIMIT 1
     ");
 

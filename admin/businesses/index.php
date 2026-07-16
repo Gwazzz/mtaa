@@ -1,8 +1,35 @@
 <?php
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
+$page = max(1, (int)($_GET['page'] ?? 1));
+$search = trim($_GET['search'] ?? '');
+$category = (int)($_GET['category'] ?? 0);
+$county = trim($_GET['county'] ?? '');
+$status = trim($_GET['status'] ?? '');
 
 use App\Services\AdminService;
+use App\Services\BusinessService;
+use App\Services\CategoryService;
+
+$businessService = new BusinessService($pdo);
+$categoryService = new CategoryService($pdo);
+
+$businesses = $businessService->getPaginated(
+    page: $page,
+    search: $search,
+    category: $category,
+    county: $county,
+    status: $status
+);
+
+$total = $businessService->countBusinesses(
+    search: $search,
+    category: $category,
+    county: $county,
+    status: $status
+);
+
+$categories = $categoryService->getAll();
 
 requireRole('admin');
 

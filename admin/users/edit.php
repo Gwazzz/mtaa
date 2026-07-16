@@ -1,76 +1,73 @@
 <?php
 
-require_once __DIR__ . '/../../includes/bootstrap.php';
+require_once '../../includes/bootstrap.php';
 
-requireRole('admin');
+use App\Services\UserService;
 
-use App\Services\AdminService;
-
-$pageTitle = "Edit User";
-
-$adminService = new AdminService($pdo);
-
-$id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
-
-$user = $adminService->getUser($id);
-
-if (!$user) {
-
-    setFlash('danger', 'User not found.');
-
-    header("Location:index.php");
-
-    exit;
-
+if (!isAdmin()) {
+    redirect(url('login.php'));
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$userService = new UserService($pdo);
 
-    $adminService->updateUser([
-        'id'       => $id,
+$id = (int)($_GET['id'] ?? 0);
+
+$user = $userService->findById($id);
+
+if (!$user) {
+    setFlash('danger', 'User not found.');
+    redirect('index.php');
+}
+
+if (isPost()) {
+
+    $data = [
+
         'fullname' => trim($_POST['fullname']),
+        'email'    => trim($_POST['email']),
         'phone'    => trim($_POST['phone']),
         'role'     => $_POST['role'],
         'status'   => $_POST['status']
-    ]);
 
-    setFlash(
-        'success',
-        'User updated successfully.'
-    );
+    ];
 
-    header("Location:index.php");
+    $userService->update($id, $data);
 
-    exit;
+    setFlash('success', 'User updated successfully.');
 
+    redirect('view.php?id=' . $id);
 }
 
+$pageTitle = 'Edit User';
+
 include '../partials/header.php';
-include '../partials/sidebar.php';
 
 ?>
 
-<div class="container-fluid p-4">
+<div class="container-fluid">
 
-    <h2>Edit User</h2>
+    <div class="d-flex justify-content-between align-items-center mb-4">
 
-    <div class="card shadow-sm">
+        <h2>Edit User</h2>
+
+        <a href="view.php?id=<?= $id ?>" class="btn btn-secondary">
+            Back
+        </a>
+
+    </div>
+
+    <?php include '../partials/flash.php'; ?>
+
+    <div class="card">
 
         <div class="card-body">
 
             <form method="post">
 
-                <input
-                    type="hidden"
-                    name="id"
-                    value="<?= $user['id'] ?>">
-
                 <div class="mb-3">
 
                     <label class="form-label">
-
                         Full Name
-
                     </label>
 
                     <input
@@ -85,115 +82,107 @@ include '../partials/sidebar.php';
                 <div class="mb-3">
 
                     <label class="form-label">
-
                         Email
-
                     </label>
 
                     <input
+                        type="email"
+                        name="email"
                         class="form-control"
                         value="<?= e($user['email']) ?>"
-                        readonly>
+                        required>
 
                 </div>
 
                 <div class="mb-3">
 
                     <label class="form-label">
-
                         Phone
-
                     </label>
 
                     <input
+                        type="text"
                         name="phone"
                         class="form-control"
                         value="<?= e($user['phone']) ?>">
 
                 </div>
 
-                <div class="mb-3">
+                <div class="row">
 
-                    <label class="form-label">
+                    <div class="col-md-6">
 
-                        Role
+                        <label class="form-label">
+                            Role
+                        </label>
 
-                    </label>
+                        <select
+                            name="role"
+                            class="form-select">
 
-                    <select
-                        name="role"
-                        class="form-select">
+                            <option value="user"
+                                <?= $user['role']=='user'?'selected':'' ?>>
+                                User
+                            </option>
 
-                        <?php
+                            <option value="owner"
+                                <?= $user['role']=='owner'?'selected':'' ?>>
+                                Owner
+                            </option>
 
-                        foreach ([
-                            'admin',
-                            'owner',
-                            'user'
-                        ] as $role):
+                            <option value="admin"
+                                <?= $user['role']=='admin'?'selected':'' ?>>
+                                Admin
+                            </option>
 
-                        ?>
+                        </select>
 
-                        <option
-                            value="<?= $role ?>"
-                            <?= $user['role']==$role?'selected':'' ?>>
+                    </div>
 
-                            <?= ucfirst($role) ?>
+                    <div class="col-md-6">
 
-                        </option>
+                        <label class="form-label">
+                            Status
+                        </label>
 
-                        <?php endforeach; ?>
+                        <select
+                            name="status"
+                            class="form-select">
 
-                    </select>
+                            <option value="active"
+                                <?= $user['status']=='active'?'selected':'' ?>>
+                                Active
+                            </option>
 
-                </div>
+                            <option value="inactive"
+                                <?= $user['status']=='inactive'?'selected':'' ?>>
+                                Inactive
+                            </option>
 
-                <div class="mb-4">
+                        </select>
 
-                    <label class="form-label">
-
-                        Status
-
-                    </label>
-
-                    <select
-                        name="status"
-                        class="form-select">
-
-                        <option
-                            value="active"
-                            <?= $user['status']=='active'?'selected':'' ?>>
-
-                            Active
-
-                        </option>
-
-                        <option
-                            value="inactive"
-                            <?= $user['status']=='inactive'?'selected':'' ?>>
-
-                            Inactive
-
-                        </option>
-
-                    </select>
+                    </div>
 
                 </div>
 
-                <button
-                    class="btn btn-primary">
+                <div class="mt-4">
 
-                    Save Changes
+                    <button
+                        class="btn btn-success">
 
-                </button>
+                        Save Changes
 
-                <a
-                    href="index.php"
-                    class="btn btn-secondary">
+                    </button>
 
-                    Cancel
+                    <a
+                        href="view.php?id=<?= $id ?>"
+                        class="btn btn-secondary">
 
-                </a>
+                        Cancel
+
+                    </a>
+
+                </div>
 
             </form>
 

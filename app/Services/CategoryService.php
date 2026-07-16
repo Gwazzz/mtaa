@@ -24,7 +24,7 @@ class CategoryService
         $sql = "
             SELECT
                 c.*,
-                COUNT(b.id) AS businesses
+                COUNT(b.id) AS business_count
             FROM categories c
             LEFT JOIN businesses b
                 ON b.category_id = c.id
@@ -219,5 +219,54 @@ public function delete(int $id): bool
     ");
 
     return $stmt->execute([$id]);
+}
+/*
+|--------------------------------------------------------------------------
+| Featured Categories
+|--------------------------------------------------------------------------
+*/
+
+public function getFeatured(int $limit = 8): array
+{
+    $stmt = $this->pdo->prepare("
+        SELECT
+    c.*,
+    COUNT(b.id) AS business_count
+FROM categories c
+LEFT JOIN businesses b
+    ON b.category_id = c.id
+    AND b.status = 'approved'
+WHERE c.status = 'active'
+GROUP BY c.id
+ORDER BY c.sort_order ASC, c.name ASC
+LIMIT :limit
+    ");
+
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+/*
+|--------------------------------------------------------------------------
+| Find Category By Slug
+|--------------------------------------------------------------------------
+*/
+
+public function findBySlug(string $slug): ?array
+{
+    $stmt = $this->pdo->prepare("
+        SELECT *
+        FROM categories
+        WHERE slug = ?
+        LIMIT 1
+    ");
+
+    $stmt->execute([$slug]);
+
+    $category = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $category ?: null;
 }
 }

@@ -3,10 +3,7 @@
 
         <!-- Logo -->
         <a class="navbar-brand fw-bold" href="<?= BASE_URL ?>">
-            <img src="<?= BASE_URL ?>/assets/images/branding/logo.png"
-                 alt="MTAA"
-                 height="40"
-                 class="me-2">
+           <i class="bi bi-buildings-fill"></i>
 
             MTAA
         </a>

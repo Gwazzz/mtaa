@@ -2,15 +2,13 @@
 
 require_once 'includes/bootstrap.php';
 
-require_once 'app/Services/CategoryService.php';
-
 use App\Services\CategoryService;
 
 $pageTitle = "Browse Categories";
 
-$service = new CategoryService($pdo);
+$categoryService = new CategoryService($pdo);
 
-$categories = $service->getAllWithCounts();
+$categories = $categoryService->getAll();
 
 include 'includes/header.php';
 

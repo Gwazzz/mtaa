@@ -35,7 +35,7 @@
                         </li>
 
                         <li>
-                            <a href="<?= url('category.php'); ?>" class="text-white text-decoration-none">
+                            <a href="<?= url('categories.php'); ?>" class="text-white text-decoration-none">
                                 Categories
                             </a>
                         </li>
@@ -48,9 +48,19 @@
 
                     <h5>Contact</h5>
 
-                    <p>Email: info@mtaa.co.ke</p>
+                    <p>
+    Email:
+    <a href="mailto:info@mtaa.co.ke" class="text-white text-decoration-none">
+        info@mtaa.co.ke
+    </a>
+</p>
 
-                    <p>Phone: +254 700 000000</p>
+                    <p>
+    Phone:
+    <a href="tel:+254700000000" class="text-white text-decoration-none">
+        +254 700 000000
+    </a>
+</p>
 
                 </div>
 

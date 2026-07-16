@@ -67,16 +67,7 @@ $data = [
 
 ];
 
-$data['slug'] =
-strtolower(
-preg_replace(
-'/[^a-z0-9]+/',
-'-',
-$data['business_name']
-)
-);
-
-$data['slug'] .= '-' . time();
+$data['slug'] = slugify($data['business_name']) . '-' . time();
 
 if (!empty($_FILES['logo']['name'])) {
 

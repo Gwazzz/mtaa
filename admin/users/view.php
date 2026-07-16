@@ -1,221 +1,192 @@
 <?php
 
-require_once __DIR__ . '/../../includes/bootstrap.php';
+require_once '../../includes/bootstrap.php';
 
-requireRole('admin');
+use App\Services\UserService;
 
-use App\Services\AdminService;
+if (!isAdmin()) {
+    redirect(url('login.php'));
+}
 
-$pageTitle = "User Profile";
-
-$adminService = new AdminService($pdo);
+$userService = new UserService($pdo);
 
 $id = (int)($_GET['id'] ?? 0);
 
-$user = $adminService->getUser($id);
+$user = $userService->findById($id);
 
 if (!$user) {
-
     setFlash('danger', 'User not found.');
-
-    header("Location: index.php");
-
-    exit;
-
+    redirect('index.php');
 }
 
-include '../partials/header.php';
-include '../partials/sidebar.php';
+$businesses = $userService->getBusinesses($id);
 
+$pageTitle = 'View User';
+
+include '../partials/header.php';
 ?>
 
-<div class="container-fluid p-4">
-
-    <?php include '../partials/flash.php'; ?>
+<div class="container-fluid">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
 
-        <div>
-
-            <h2>User Profile</h2>
-
-            <p class="text-muted">
-                View user information.
-            </p>
-
-        </div>
+        <h2>User Profile</h2>
 
         <a href="index.php" class="btn btn-secondary">
-
-            <i class="bi bi-arrow-left"></i>
-
             Back
-
         </a>
 
     </div>
 
-    <div class="card shadow-sm">
+    <?php include '../partials/flash.php'; ?>
 
-        <div class="card-body">
+    <div class="row">
 
-            <div class="row">
+        <div class="col-lg-4">
 
-                <div class="col-md-3 text-center">
+            <div class="card">
 
-                    <?php if(!empty($user['avatar'])): ?>
+                <div class="card-body text-center">
+
+                    <?php if (!empty($user['avatar'])): ?>
 
                         <img
-                            src="<?= BASE_URL ?>/uploads/avatars/<?= e($user['avatar']) ?>"
-                            class="rounded-circle img-fluid"
-                            style="max-width:180px;">
+                            src="<?= url('uploads/avatars/'.$user['avatar']); ?>"
+                            class="rounded-circle mb-3"
+                            width="120">
 
                     <?php else: ?>
 
-                        <i class="bi bi-person-circle"
-                           style="font-size:160px;"></i>
+                        <img
+                            src="<?= url('assets/images/default-avatar.png'); ?>"
+                            class="rounded-circle mb-3"
+                            width="120">
 
                     <?php endif; ?>
 
-                </div>
+                    <h4><?= e($user['fullname']); ?></h4>
 
-                <div class="col-md-9">
+                    <?= roleBadge($user['role']); ?>
 
-                    <table class="table">
-
-                        <tr>
-
-                            <th width="220">
-
-                                Full Name
-
-                            </th>
-
-                            <td>
-
-                                <?= e($user['fullname']) ?>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <th>Email</th>
-
-                            <td>
-
-                                <?= e($user['email']) ?>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <th>Phone</th>
-
-                            <td>
-
-                                <?= e($user['phone']) ?>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <th>Role</th>
-
-                            <td>
-
-                                <span class="badge bg-primary">
-
-                                    <?= ucfirst($user['role']) ?>
-
-                                </span>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <th>Status</th>
-
-                            <td>
-
-                                <?= statusBadge($user['status']) ?>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <th>Joined</th>
-
-                            <td>
-
-                                <?= e($user['created_at']) ?>
-
-                            </td>
-
-                        </tr>
-
-                        <tr>
-
-                            <th>Last Login</th>
-
-                            <td>
-
-                                <?= $user['last_login'] ?: 'Never' ?>
-
-                            </td>
-
-                        </tr>
-
-                    </table>
-
-                    <div class="mt-3">
-
-                        <a
-                            href="edit.php?id=<?= $user['id'] ?>"
-                            class="btn btn-warning">
-
-                            <i class="bi bi-pencil"></i>
-
-                            Edit
-
-                        </a>
-
-                        <?php if($user['status']=='active'): ?>
-
-                            <a
-                                href="suspend.php?id=<?= $user['id'] ?>"
-                                class="btn btn-danger">
-
-                                Suspend
-
-                            </a>
-
-                        <?php else: ?>
-
-                            <a
-                                href="activate.php?id=<?= $user['id'] ?>"
-                                class="btn btn-success">
-
-                                Activate
-
-                            </a>
-
-                        <?php endif; ?>
-
-                    </div>
+                    <?= statusBadge($user['status']); ?>
 
                 </div>
 
             </div>
+
+        </div>
+
+        <div class="col-lg-8">
+
+            <div class="card">
+
+                <div class="card-body">
+
+                    <table class="table">
+
+                        <tr>
+                            <th>Email</th>
+                            <td><?= e($user['email']); ?></td>
+                        </tr>
+
+                        <tr>
+                            <th>Phone</th>
+                            <td><?= e($user['phone']); ?></td>
+                        </tr>
+
+                        <tr>
+                            <th>Joined</th>
+                            <td><?= date('d M Y', strtotime($user['created_at'])); ?></td>
+                        </tr>
+
+                        <tr>
+                            <th>Last Login</th>
+                            <td>
+                                <?= $user['last_login']
+                                    ? date('d M Y H:i', strtotime($user['last_login']))
+                                    : 'Never'; ?>
+                            </td>
+                        </tr>
+
+                    </table>
+
+                    <a
+                        href="edit.php?id=<?= $user['id']; ?>"
+                        class="btn btn-primary">
+
+                        Edit User
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card mt-4">
+
+        <div class="card-header">
+
+            Businesses Owned
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Business</th>
+
+                        <th>Status</th>
+
+                        <th>Created</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                <?php if (empty($businesses)): ?>
+
+                    <tr>
+
+                        <td colspan="3">
+
+                            No businesses found.
+
+                        </td>
+
+                    </tr>
+
+                <?php else: ?>
+
+                    <?php foreach ($businesses as $business): ?>
+
+                        <tr>
+
+                            <td><?= e($business['business_name']); ?></td>
+
+                            <td><?= statusBadge($business['status']); ?></td>
+
+                            <td><?= date('d M Y', strtotime($business['created_at'])); ?></td>
+
+                        </tr>
+
+                    <?php endforeach; ?>
+
+                <?php endif; ?>
+
+                </tbody>
+
+            </table>
 
         </div>
 
