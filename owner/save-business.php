@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../app/Services/BusinessService.php';
+require_once __DIR__ . '/../app/Services/SlugService.php';
+
+use App\Services\SlugService;
 
 use App\Services\BusinessService;
 
@@ -19,6 +22,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $service = new BusinessService($pdo);
+$slugService = new SlugService($pdo);
 
 $data = [
 
@@ -67,7 +71,11 @@ $data = [
 
 ];
 
-$data['slug'] = slugify($data['business_name']) . '-' . time();
+$data['slug'] = $slugService->generate(
+    'businesses',
+    'slug',
+    $data['business_name']
+);
 
 if (!empty($_FILES['logo']['name'])) {
 

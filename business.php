@@ -17,196 +17,53 @@ if (!$business) {
     exit;
 }
 
-/* Count page view */
+/*
+|--------------------------------------------------------------------------
+| Update Views
+|--------------------------------------------------------------------------
+*/
 $service->incrementViews($business['id']);
+$business['views']++;
 
+/*
+|--------------------------------------------------------------------------
+| Page Title
+|--------------------------------------------------------------------------
+*/
 $pageTitle = $business['business_name'];
 
 include 'includes/header.php';
+
 ?>
 
-<div class="container py-5">
+<div class="container-xxl py-4">
 
-    <div class="row">
+    <!-- HERO -->
+    <?php include 'components/business/hero.php'; ?>
 
-        <!-- LEFT COLUMN -->
-        <?php include 'components/business/hero.php'; ?>
+    <div class="row g-4">
 
-            <hr>
+        <!-- MAIN CONTENT -->
+        <div class="col-xl-8 col-lg-7">
 
-            <h4>About</h4>
+            <?php include 'components/business/about.php'; ?>
 
-            <p>
+            <?php include 'components/business/gallery.php'; ?>
 
-                <?= nl2br(e($business['description'] ?? 'No description available.')) ?>
+            <?php include 'components/business/map.php'; ?>
 
-            </p>
+            <?php include 'components/business/reviews.php'; ?>
 
-            <?php if (!empty($business['latitude']) && !empty($business['longitude'])): ?>
-
-                <div class="mt-5">
-
-                    <h4>Location</h4>
-
-                    <iframe
-                        width="100%"
-                        height="450"
-                        style="border:0;"
-                        loading="lazy"
-                        allowfullscreen
-                        src="https://maps.google.com/maps?q=<?= $business['latitude'] ?>,<?= $business['longitude'] ?>&z=15&output=embed">
-                    </iframe>
-
-                    <a
-                        href="https://www.google.com/maps/dir/?api=1&destination=<?= $business['latitude'] ?>,<?= $business['longitude'] ?>"
-                        target="_blank"
-                        class="btn btn-success mt-3">
-
-                        🗺️ Get Directions
-
-                    </a>
-
-                </div>
-
-            <?php endif; ?>
+            <?php include 'components/business/similar.php'; ?>
 
         </div>
 
-        <!-- RIGHT COLUMN -->
+        <!-- SIDEBAR -->
+        <div class="col-xl-4 col-lg-5">
 
-        <div class="col-lg-4">
+            <div class="sidebar-sticky">
 
-            <div class="card shadow">
-
-                <div class="card-body">
-
-                    <?php if (!empty($business['logo'])): ?>
-
-                        <img
-                            src="<?= BASE_URL ?>/uploads/logos/<?= e($business['logo']) ?>"
-                            class="img-fluid rounded mb-4"
-                            alt="<?= e($business['business_name']) ?>">
-
-                    <?php endif; ?>
-
-                    <h4 class="mb-3">
-
-                        Contact Information
-
-                    </h4>
-
-                    <?php if (!empty($business['phone'])): ?>
-
-                        <p>
-
-                            📞
-
-                            <a href="tel:<?= e($business['phone']) ?>">
-
-                                <?= e($business['phone']) ?>
-
-                            </a>
-
-                        </p>
-
-                    <?php endif; ?>
-
-                    <?php if (!empty($business['whatsapp'])): ?>
-
-                        <p>
-
-                            💬
-
-                            <a
-                                target="_blank"
-                                href="https://wa.me/<?= preg_replace('/\D/', '', $business['whatsapp']) ?>">
-
-                                <?= e($business['whatsapp']) ?>
-
-                            </a>
-
-                        </p>
-
-                    <?php endif; ?>
-
-                    <?php if (!empty($business['email'])): ?>
-
-                        <p>
-
-                            ✉️
-
-                            <a href="mailto:<?= e($business['email']) ?>">
-
-                                <?= e($business['email']) ?>
-
-                            </a>
-
-                        </p>
-
-                    <?php endif; ?>
-
-                    <?php if (!empty($business['website'])): ?>
-
-                        <p>
-
-                            🌐
-
-                            <a
-                                href="<?= e($business['website']) ?>"
-                                target="_blank">
-
-                                Visit Website
-
-                            </a>
-
-                        </p>
-
-                    <?php endif; ?>
-
-                    <?php if (!empty($business['address'])): ?>
-
-                        <hr>
-
-                        <h5>Address</h5>
-
-                        <p>
-
-                            <?= e($business['address']) ?>
-
-                        </p>
-
-                    <?php endif; ?>
-
-                    <?php
-                    $location = array_filter([
-                        $business['city'] ?? '',
-                        $business['county'] ?? ''
-                    ]);
-
-                    if (!empty($location)):
-                    ?>
-
-                        <p class="text-muted">
-
-                            📍 <?= e(implode(', ', $location)) ?>
-
-                        </p>
-
-                    <?php endif; ?>
-
-                    <hr>
-
-                    <p class="mb-0">
-
-                        👁️
-
-                        <?= number_format((int)($business['views'] ?? 0)) ?>
-
-                        views
-
-                    </p>
-
-                </div>
+                <?php include 'components/business/sidebar.php'; ?>
 
             </div>
 

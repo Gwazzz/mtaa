@@ -1,81 +1,87 @@
-.hero {
-    padding: 100px 0;
-    background:
-        linear-gradient(
-            rgba(13,110,253,.85),
-            rgba(13,110,253,.85)
-        ),
-        url("../images/branding/hero-bg.jpg") center center / cover no-repeat;
+.business-hero{
 
-    color: #fff;
-}
+    overflow:hidden;
 
-.hero h1 {
-    font-size: 3.2rem;
-    font-weight: 700;
-    line-height: 1.2;
-    margin-bottom: 20px;
-}
-
-.hero p {
-    font-size: 1.15rem;
-    opacity: .95;
-    margin-bottom: 30px;
-}
-
-.search-box {
-    background: #fff;
-    padding: 20px;
-    border-radius: 18px;
-    box-shadow: 0 15px 40px rgba(0,0,0,.18);
-}
-
-.search-box input,
-.search-box select {
-    border-radius: 10px;
-    min-height: 48px;
-}
-
-.search-box button {
-    min-height: 48px;
-    border-radius: 10px;
-}
-
-/* Tablet */
-
-@media (max-width: 992px) {
-
-    .hero {
-
-        padding: 80px 0;
-
-        text-align: center;
-    }
-
-    .hero h1 {
-
-        font-size: 2.6rem;
-    }
+    border-radius:20px;
 
 }
 
-/* Mobile */
+.business-cover{
 
-@media (max-width: 576px) {
+    width:100%;
 
-    .hero {
+    height:420px;
 
-        padding: 60px 0;
-    }
+    object-fit:cover;
 
-    .hero h1 {
+}
 
-        font-size: 2rem;
-    }
+.hero-content{
 
-    .hero p {
+    padding:30px;
 
-        font-size: 1rem;
-    }
+    margin-top:-90px;
+
+}
+
+.business-logo{
+
+    width:170px;
+
+    height:170px;
+
+    object-fit:cover;
+
+    border-radius:22px;
+
+    border:6px solid white;
+
+    background:white;
+
+    box-shadow:0 20px 40px rgba(0,0,0,.20);
+
+}
+
+.business-title{
+
+    font-size:2.6rem;
+
+    font-weight:700;
+
+    font-family:"Poppins",sans-serif;
+
+}
+
+.hero-rating{
+
+    font-size:1.25rem;
+
+    font-weight:600;
+
+}
+
+.business-actions{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    justify-content:center;
+
+    gap:12px;
+
+    margin-top:30px;
+
+}
+
+.business-actions .btn{
+
+    min-width:170px;
+
+    border-radius:12px;
+
+    padding:12px 20px;
+
+    font-weight:600;
 
 }

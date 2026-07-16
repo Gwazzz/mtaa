@@ -10,88 +10,144 @@ $logo = !empty($business['logo'])
 
 ?>
 
-<div class="card border-0 shadow-sm mb-4">
+<div class="card border-0 shadow business-hero mb-4">
 
     <img
         src="<?= $cover ?>"
-        class="card-img-top"
-        style="height:280px;object-fit:cover;"
+        class="business-cover"
         alt="<?= e($business['business_name']) ?>">
 
-    <div class="card-body">
+    <div class="hero-content text-center">
 
-        <div class="row align-items-center">
+        <img
+            src="<?= $logo ?>"
+            class="business-logo"
+            alt="<?= e($business['business_name']) ?>">
 
-            <div class="col-md-2 text-center">
+        <h1 class="business-title mt-3">
 
-                <img
-                    src="<?= $logo ?>"
-                    class="rounded shadow"
-                    style="width:120px;height:120px;object-fit:cover;">
+            <?= e($business['business_name']) ?>
 
-            </div>
+        </h1>
 
-            <div class="col-md-10">
+        <div class="mt-2">
 
-                <h1 class="fw-bold">
+            <?php if(!empty($business['verified'])): ?>
 
-                    <?= e($business['business_name']) ?>
+                <span class="badge bg-success">
 
-                </h1>
+                    <i class="bi bi-patch-check-fill"></i>
 
-                <div class="mb-2">
+                    Verified Business
 
-                    <?php if (!empty($business['category_name'])): ?>
+                </span>
 
-                        <span class="badge bg-primary">
+            <?php endif; ?>
 
-                            <?= e($business['category_name']) ?>
+            <?php if(!empty($business['category_name'])): ?>
 
-                        </span>
+                <span class="badge bg-primary">
 
-                    <?php endif; ?>
+                    <?= e($business['category_name']) ?>
 
-                    <?php if (!empty($business['verified'])): ?>
+                </span>
 
-                        <span class="badge bg-success">
+            <?php endif; ?>
 
-                            ✓ Verified
+        </div>
 
-                        </span>
+        <div class="hero-rating mt-3">
 
-                    <?php endif; ?>
+            <i class="bi bi-star-fill text-warning"></i>
 
-                </div>
+            <?= number_format((float)$business['rating'],1) ?>
 
-                <div class="text-warning fs-5">
+        </div>
 
-                    ★ <?= number_format((float)$business['rating'],1) ?>
+        <div class="text-muted mt-2">
 
-                </div>
+            <i class="bi bi-geo-alt-fill"></i>
 
-                <div class="text-muted mt-2">
+            <?= e($business['city']) ?>
 
-                    📍
+            <?php if(!empty($business['county'])): ?>
 
-                    <?= e($business['city']) ?>
+                , <?= e($business['county']) ?>
 
-                    <?php if (!empty($business['county'])): ?>
+            <?php endif; ?>
 
-                        , <?= e($business['county']) ?>
+        </div>
 
-                    <?php endif; ?>
+        <div class="text-muted mb-4">
 
-                </div>
+            <i class="bi bi-eye-fill"></i>
 
-                <div class="text-muted">
+            <?= number_format((int)$business['views']) ?>
 
-                    👁 <?= number_format((int)$business['views']) ?>
+            Views
 
-                    views
+        </div>
 
-                </div>
+        <div class="business-actions">
 
-            </div>
+            <?php if(!empty($business['phone'])): ?>
+
+                <a
+                    href="tel:<?= e($business['phone']) ?>"
+                    class="btn btn-success">
+
+                    <i class="bi bi-telephone-fill"></i>
+
+                    Call
+
+                </a>
+
+            <?php endif; ?>
+
+            <?php if(!empty($business['whatsapp'])): ?>
+
+                <a
+                    href="https://wa.me/<?= preg_replace('/\D/','',$business['whatsapp']) ?>"
+                    target="_blank"
+                    class="btn btn-success">
+
+                    <i class="bi bi-whatsapp"></i>
+
+                    WhatsApp
+
+                </a>
+
+            <?php endif; ?>
+
+            <?php if(!empty($business['website'])): ?>
+
+                <a
+                    href="<?= e($business['website']) ?>"
+                    target="_blank"
+                    class="btn btn-primary">
+
+                    <i class="bi bi-globe"></i>
+
+                    Website
+
+                </a>
+
+            <?php endif; ?>
+
+            <?php if(!empty($business['latitude']) && !empty($business['longitude'])): ?>
+
+                <a
+                    href="https://www.google.com/maps/dir/?api=1&destination=<?= $business['latitude'] ?>,<?= $business['longitude'] ?>"
+                    target="_blank"
+                    class="btn btn-outline-primary">
+
+                    <i class="bi bi-sign-turn-right-fill"></i>
+
+                    Directions
+
+                </a>
+
+            <?php endif; ?>
 
         </div>
 

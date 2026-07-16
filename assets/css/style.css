@@ -73,15 +73,25 @@ h1,h2,h3,h4,h5,h6{
 /* Cards */
 
 .card{
+
     border:none;
-    border-radius:18px;
-    transition:.3s;
+
+    border-radius:var(--radius);
+
+    box-shadow:var(--shadow-sm);
+
     overflow:hidden;
+
+    transition:.25s ease;
+
 }
 
 .card:hover{
-    transform:translateY(-6px);
-    box-shadow:0 15px 30px rgba(0,0,0,.12);
+
+    transform:translateY(-4px);
+
+    box-shadow:var(--shadow-lg);
+
 }
 
 /* Category */
@@ -128,4 +138,284 @@ h1,h2,h3,h4,h5,h6{
 
 footer{
     margin-top:80px;
+}
+
+
+
+
+
+
+
+:root{
+
+    --primary:#0d6efd;
+
+    --secondary:#198754;
+
+    --light:#f8f9fa;
+
+    --dark:#212529;
+
+    --radius:14px;
+
+}
+
+body{
+
+    background:#f5f7fb;
+
+}
+
+.card{
+
+    border:none;
+
+    border-radius:var(--radius);
+
+}
+
+.card-header{
+
+    border-bottom:none;
+
+    font-weight:600;
+
+}
+
+.btn{
+
+    border-radius:10px;
+
+}
+
+.shadow-sm{
+
+    box-shadow:0 .5rem 1rem rgba(0,0,0,.08)!important;
+
+}
+
+.business-cover{
+
+    height:320px;
+
+    object-fit:cover;
+
+}
+
+.business-logo{
+
+    width:160px;
+
+    height:160px;
+
+    border-radius:15px;
+
+    object-fit:cover;
+
+    border:4px solid white;
+
+    margin-top:-60px;
+
+    background:white;
+
+}
+
+.section-title{
+
+    font-size:1.4rem;
+
+    font-weight:700;
+
+    margin-bottom:20px;
+
+}
+:root{
+
+    --primary:#0d6efd;
+    --primary-dark:#0b5ed7;
+
+    --success:#198754;
+    --warning:#ffc107;
+    --danger:#dc3545;
+
+    --dark:#212529;
+    --light:#f8f9fa;
+    --white:#ffffff;
+
+    --border:#e9ecef;
+
+    --radius:16px;
+
+    --shadow-sm:0 4px 12px rgba(0,0,0,.06);
+
+    --shadow-md:0 10px 25px rgba(0,0,0,.10);
+
+    --shadow-lg:0 20px 40px rgba(0,0,0,.15);
+
+}
+body{
+
+    font-family:"Inter",sans-serif;
+
+    background:#f5f7fb;
+
+    color:#444;
+
+    line-height:1.7;
+
+}
+.btn{
+
+    border-radius:12px;
+
+    font-weight:600;
+
+    transition:.2s;
+
+}
+.btn:hover{
+
+    transform:translateY(-2px);
+
+}
+.section{
+
+    padding:80px 0;
+
+}
+
+.section-title{
+
+    font-size:2rem;
+
+    font-weight:700;
+
+    margin-bottom:40px;
+
+}
+.business-card img{
+
+    height:220px;
+
+    object-fit:cover;
+
+}
+.business-cover{
+
+    height:340px;
+
+    object-fit:cover;
+
+}
+.business-logo{
+
+    width:130px;
+
+    height:130px;
+
+    object-fit:cover;
+
+    border-radius:18px;
+
+    border:5px solid white;
+
+    background:white;
+
+    box-shadow:var(--shadow-md);
+
+}
+.contact-btn{
+
+    margin-bottom:12px;
+
+    font-weight:600;
+
+}
+.rounded-xl{
+
+    border-radius:20px;
+
+}
+html{
+
+    scroll-behavior:smooth;
+
+}
+img{
+
+    transition:.3s;
+
+}
+a{
+
+    transition:.2s;
+
+}
+/* ==========================================
+   Business Page
+========================================== */
+
+.sidebar-sticky{
+    position: sticky;
+    top: 100px;
+}
+
+.business-section{
+    margin-bottom: 35px;
+}
+
+.business-cover{
+    width:100%;
+    height:400px;
+    object-fit:cover;
+}
+
+.business-logo{
+    width:140px;
+    height:140px;
+    object-fit:cover;
+    border-radius:20px;
+    border:5px solid #fff;
+    background:#fff;
+    margin-top:-90px;
+    box-shadow:0 15px 35px rgba(0,0,0,.20);
+}
+
+.business-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.business-actions .btn{
+    min-width:180px;
+}
+
+.section-title{
+    font-size:1.4rem;
+    font-weight:700;
+}
+
+@media(max-width:991px){
+
+    .sidebar-sticky{
+        position:static;
+    }
+
+    .business-cover{
+        height:250px;
+    }
+
+    .business-logo{
+        width:110px;
+        height:110px;
+        margin-top:-60px;
+    }
+}
+body{
+
+    padding-top:80px;
+
 }
